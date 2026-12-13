@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Section } from "@/components/ui/Section";
 import { Photo } from "@/components/ui/Photo";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
@@ -36,7 +37,12 @@ export default function ContactPage() {
                 <ContactFormFromQuery />
               </Suspense>
             </div>
-            <TrustLine className="mt-4">{business.trustLine}</TrustLine>
+            <TrustLine className="mt-4">
+              {business.trustLine}{" "}
+              <Link href="/privacy" className="text-accent underline hover:text-accent-hover">
+                Privacy policy
+              </Link>
+            </TrustLine>
           </div>
 
           <div className="flex flex-col gap-10 lg:col-span-4 lg:col-start-9">

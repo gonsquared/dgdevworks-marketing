@@ -23,6 +23,7 @@ import TravelGuidePage from "@/app/travel-guide/page";
 import AboutPage from "@/app/about/page";
 import ContactPage from "@/app/contact/page";
 import CreditsPage from "@/app/credits/page";
+import PrivacyPage from "@/app/privacy/page";
 import { destinations } from "@/data/destinations";
 import { tours } from "@/data/tours";
 
@@ -66,6 +67,7 @@ describe("Accessibility audit — axe scan across every page", () => {
     ["/about", () => <AboutPage />],
     ["/contact", () => <ContactPage />],
     ["/credits", () => <CreditsPage />],
+    ["/privacy", () => <PrivacyPage />],
   ];
 
   it.each(staticPages)("%s has no critical/serious axe violations", async (route, page) => {

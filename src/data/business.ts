@@ -19,7 +19,7 @@ export const business: BusinessInfo = {
     facebook: "https://www.facebook.com/",
     instagram: "https://www.instagram.com/",
   },
-  trustLine: "We only use your details to plan your trip. No newsletters unless you ask, no sharing.",
+  trustLine: "This demo form doesn't send or store anything you type.",
   footerTrustLine: "Prices in pesos, fees spelled out, local guides on every tour.",
 };
 

@@ -8,7 +8,7 @@ import { portfolioDisclosureCopy as copy } from "@/data/portfolioDisclosure";
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-const DISMISSED_KEY = "lakbay-portfolio-disclosure-dismissed";
+export const DISMISSED_KEY = "lakbay-portfolio-disclosure-dismissed";
 const OPEN_DELAY_MS = 300;
 
 /** Fails open (treats as not-yet-dismissed) if sessionStorage throws, e.g. private-mode restrictions. */

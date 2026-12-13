@@ -41,6 +41,7 @@ test.describe("Critical flow: Home -> Destination -> Tour -> Destination", () =>
       "/about",
       "/contact",
       "/credits",
+      "/privacy",
     ]) {
       const response = await page.goto(path);
       expect(response?.status(), `${path} should respond 200`).toBe(200);

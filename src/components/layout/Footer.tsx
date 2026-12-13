@@ -9,7 +9,8 @@ const YEAR = new Date().getFullYear();
 
 /**
  * Global footer: brand block with contact details, site links, every
- * destination guide, and the photo-credits link the CC licenses require.
+ * destination guide, the privacy policy, and the photo-credits link the CC
+ * licenses require.
  * Rendered once in the root layout so it appears on every route.
  */
 export function Footer() {
@@ -68,7 +69,10 @@ export function Footer() {
           <p className="text-small text-text-tertiary">
             © {YEAR} {business.brandName}. A portfolio project, not a licensed tour operator.
           </p>
-          <div className="flex gap-5">
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/privacy" className="text-small text-text-secondary hover:text-text-primary">
+              Privacy
+            </Link>
             <Link href="/credits" className="text-small text-text-secondary hover:text-text-primary">
               Photo credits
             </Link>

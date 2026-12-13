@@ -34,6 +34,11 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Photo credits" })).toHaveAttribute("href", "/credits");
   });
 
+  it("links to the privacy policy", () => {
+    render(<Footer />);
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+  });
+
   it("all external links use target=_blank rel=noopener noreferrer", () => {
     render(<Footer />);
     for (const name of [/Facebook/, /Instagram/]) {
