@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import { Big_Shoulders, Figtree } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { Nav } from "@/components/layout/Nav";
@@ -7,27 +7,25 @@ import { Footer } from "@/components/layout/Footer";
 import { PortfolioDisclosureModal } from "@/components/layout/PortfolioDisclosureModal";
 import { JsonLd } from "@/components/JsonLd";
 import { themeInitScript } from "@/lib/theme";
-import { personProfessionalServiceJsonLd } from "@/lib/seo";
+import { travelAgencyJsonLd } from "@/lib/seo";
 import { getGaId, getGoogleVerification, getSiteUrl } from "@/lib/env";
 import { business } from "@/data/business";
 
-const inter = Inter({
-  variable: "--font-inter",
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const bigShoulders = Big_Shoulders({
+  variable: "--font-big-shoulders",
   subsets: ["latin"],
+  axes: ["opsz"],
   display: "swap",
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
-  subsets: ["latin"],
-  weight: "500",
-  display: "swap",
+  // next/font has no metric overrides for Big Shoulders, so fall back to a
+  // condensed system face instead of a mis-sized generic sans.
+  adjustFontFallback: false,
+  fallback: ["Arial Narrow", "Roboto Condensed", "sans-serif-condensed", "sans-serif"],
 });
 
 const siteUrl = getSiteUrl();
@@ -48,8 +46,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html
-      lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable} h-full antialiased`}
+      lang="en-PH"
+      className={`${figtree.variable} ${bigShoulders.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -57,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             avoid a flash of incorrect theme. Static constant string, not
             user-controlled — see src/lib/theme.ts. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <JsonLd data={personProfessionalServiceJsonLd()} />
+        <JsonLd data={travelAgencyJsonLd()} />
       </head>
       <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
         <Nav />

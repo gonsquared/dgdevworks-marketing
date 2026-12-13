@@ -1,5 +1,5 @@
 // Uses tests/e2e/fixtures.ts (not "@playwright/test" directly) so the
-// sitewide PortfolioDisclosureModal (E1-F4-S2) is pre-dismissed via
+// sitewide PortfolioDisclosureModal is pre-dismissed via
 // sessionStorage — it adds an extra <div role="dialog"> otherwise, which is
 // irrelevant noise for these metadata/sitemap/JSON-LD assertions.
 import { test, expect } from "./fixtures";
@@ -9,25 +9,42 @@ import { test, expect } from "./fixtures";
  * export output — metadata uniqueness, sitemap/robots correctness, and
  * JSON-LD presence/parseability on every route.
  */
-const STATIC_ROUTES = ["/", "/services", "/work", "/about", "/pricing", "/contact"];
-const SERVICE_ROUTES = [
-  "/services/mvp-development",
-  "/services/marketing-sites",
-  "/services/modernization",
-  "/services/fractional",
+const STATIC_ROUTES = [
+  "/",
+  "/destinations",
+  "/tours",
+  "/travel-guide",
+  "/about",
+  "/contact",
+  "/credits",
 ];
-const CASE_STUDY_ROUTES = [
-  "/work/crm-platform-hardening",
-  "/work/network-data-integration",
-  "/work/bank-platform-modernization",
-  "/work/hardware-brand-partner-portals",
-  "/work/retail-pos-platform",
-  "/work/stock-exchange-data-migration",
+const DESTINATION_ROUTES = [
+  "/destinations/el-nido",
+  "/destinations/coron",
+  "/destinations/siargao",
+  "/destinations/bohol",
+  "/destinations/cebu",
+  "/destinations/boracay",
+  "/destinations/cordillera",
+  "/destinations/vigan",
+  "/destinations/siquijor",
+  "/destinations/batanes",
 ];
-const ALL_ROUTES = [...STATIC_ROUTES, ...SERVICE_ROUTES, ...CASE_STUDY_ROUTES];
+const TOUR_ROUTES = [
+  "/tours/palawan-island-trail",
+  "/tours/siargao-salt-and-swell",
+  "/tours/bohol-hills-and-tarsiers",
+  "/tours/cebu-canyons-and-sardines",
+  "/tours/cordillera-terraces-trek",
+  "/tours/boracay-sunset-sail",
+  "/tours/siquijor-folk-and-falls",
+  "/tours/batanes-edge-of-the-north",
+  "/tours/ilocos-heritage-road",
+];
+const ALL_ROUTES = [...STATIC_ROUTES, ...DESTINATION_ROUTES, ...TOUR_ROUTES];
 
 test.describe("SEO: sitemap.xml (E4-F1-S2)", () => {
-  test("lists all 16 pages", async ({ request }) => {
+  test("lists every page", async ({ request }) => {
     const response = await request.get("/sitemap.xml");
     expect(response.status()).toBe(200);
     const body = await response.text();
@@ -35,9 +52,8 @@ test.describe("SEO: sitemap.xml (E4-F1-S2)", () => {
       const suffix = route === "/" ? "" : route;
       expect(body.includes(`${suffix}</loc>`) || body.includes(`${suffix}<`)).toBe(true);
     }
-    // 16 <loc> entries total.
     const locCount = (body.match(/<loc>/g) ?? []).length;
-    expect(locCount).toBe(16);
+    expect(locCount).toBe(ALL_ROUTES.length);
   });
 });
 
@@ -87,45 +103,47 @@ test.describe("SEO: per-route metadata uniqueness (E4-F1-S1, E6-F1-S4)", () => {
   });
 });
 
-test.describe("SEO: JSON-LD structured data (E4-F3-S1/S2/S3, E6-F1-S4)", () => {
-  test("Person/ProfessionalService JSON-LD is present and parses on every route", async ({ page }) => {
+test.describe("SEO: JSON-LD structured data", () => {
+  async function jsonLdBlocks(page: import("@playwright/test").Page) {
+    const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+    return scripts.map((s) => JSON.parse(s));
+  }
+
+  test("TravelAgency JSON-LD is present and parses on every static route", async ({ page }) => {
     for (const route of STATIC_ROUTES) {
       await page.goto(route);
-      const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
-      expect(scripts.length, `${route} missing JSON-LD`).toBeGreaterThan(0);
-      const parsedBlocks = scripts.map((s) => JSON.parse(s));
-      const hasPersonService = parsedBlocks.some(
-        (block) =>
-          block["@graph"]?.some((node: { "@type": string }) => node["@type"] === "ProfessionalService")
-      );
-      expect(hasPersonService, `${route} missing ProfessionalService JSON-LD`).toBe(true);
+      const blocks = await jsonLdBlocks(page);
+      expect(blocks.some((b) => b["@type"] === "TravelAgency"), `${route} missing TravelAgency JSON-LD`).toBe(true);
     }
   });
 
-  test("Service JSON-LD is present, parseable, and distinct per /services/[slug] page", async ({ page }) => {
+  test("each tour page has a distinct, PHP-priced TouristTrip", async ({ page }) => {
     const names = new Set<string>();
-    for (const route of SERVICE_ROUTES) {
+    for (const route of TOUR_ROUTES) {
       await page.goto(route);
-      const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
-      const parsedBlocks = scripts.map((s) => JSON.parse(s));
-      const serviceBlock = parsedBlocks.find((b) => b["@type"] === "Service");
-      expect(serviceBlock, `${route} missing Service JSON-LD`).toBeTruthy();
-      expect(names.has(serviceBlock.name)).toBe(false);
-      names.add(serviceBlock.name);
+      const trip = (await jsonLdBlocks(page)).find((b) => b["@type"] === "TouristTrip");
+      expect(trip, `${route} missing TouristTrip JSON-LD`).toBeTruthy();
+      expect(trip.offers.priceCurrency).toBe("PHP");
+      expect(names.has(trip.name)).toBe(false);
+      names.add(trip.name);
     }
   });
 
-  test("FAQPage JSON-LD on /pricing and /contact matches the visible FAQ content", async ({ page }) => {
-    for (const route of ["/pricing", "/contact"]) {
+  test("each destination page has a TouristDestination", async ({ page }) => {
+    for (const route of DESTINATION_ROUTES) {
       await page.goto(route);
-      const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
-      const parsedBlocks = scripts.map((s) => JSON.parse(s));
-      const faqBlock = parsedBlocks.find((b) => b["@type"] === "FAQPage");
+      const blocks = await jsonLdBlocks(page);
+      expect(blocks.some((b) => b["@type"] === "TouristDestination"), `${route} missing TouristDestination`).toBe(true);
+    }
+  });
+
+  test("FAQPage JSON-LD on /travel-guide and /contact matches the visible FAQ content", async ({ page }) => {
+    for (const route of ["/travel-guide", "/contact"]) {
+      await page.goto(route);
+      const faqBlock = (await jsonLdBlocks(page)).find((b) => b["@type"] === "FAQPage");
       expect(faqBlock, `${route} missing FAQPage JSON-LD`).toBeTruthy();
       expect(faqBlock.mainEntity.length).toBeGreaterThan(0);
-
-      const firstQuestion = faqBlock.mainEntity[0].name;
-      await expect(page.getByText(firstQuestion)).toBeVisible();
+      await expect(page.getByText(faqBlock.mainEntity[0].name)).toBeVisible();
     }
   });
 });
@@ -134,8 +152,8 @@ test.describe("SEO: Open Graph images (E4-F2-S1/S2)", () => {
   test("root and every dynamic route's opengraph-image responds with an image", async ({ request }) => {
     const paths = [
       "/opengraph-image",
-      ...SERVICE_ROUTES.map((r) => `${r}/opengraph-image`),
-      ...CASE_STUDY_ROUTES.map((r) => `${r}/opengraph-image`),
+      ...DESTINATION_ROUTES.map((r) => `${r}/opengraph-image`),
+      ...TOUR_ROUTES.map((r) => `${r}/opengraph-image`),
     ];
     for (const path of paths) {
       const response = await request.get(path);

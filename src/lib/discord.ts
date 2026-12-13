@@ -5,20 +5,29 @@ export interface ContactFormValues {
   name: string;
   email: string;
   message: string;
+  /** Tour title or "Custom trip"; optional. */
+  trip?: string;
+  /** Free-text travel window, e.g. "late March, 7 nights"; optional. */
+  when?: string;
+  /** Number of travellers as entered; optional. */
+  travellers?: string;
 }
 
-const ACCENT_DECIMAL = 5390995; // #524293 as decimal RGB — shiny metagross accent, 2026-08-19 reskin
+const ACCENT_DECIMAL = 749420; // #0B6F6C Lagoon accent as decimal RGB
 
 function buildPayload(values: ContactFormValues): DiscordWebhookPayload {
   return {
-    username: "DG DevWorks Contact Form",
+    username: "Lakbay Kaagapay Trip Enquiry",
     embeds: [
       {
-        title: "New Contact Form Submission",
+        title: "New trip enquiry",
         color: ACCENT_DECIMAL,
         fields: [
           { name: "Name", value: values.name, inline: true },
           { name: "Email", value: values.email, inline: true },
+          { name: "Trip", value: values.trip || "Not specified", inline: true },
+          { name: "When", value: values.when || "Not specified", inline: true },
+          { name: "Travellers", value: values.travellers || "Not specified", inline: true },
           { name: "Message", value: values.message, inline: false },
         ],
         timestamp: new Date().toISOString(),
@@ -48,7 +57,7 @@ export async function submitContactForm(
   if (isDiscordWebhookPlaceholder(webhookUrl)) {
     if (process.env.NODE_ENV !== "production") {
       console.warn(
-        "[DG DevWorks] NEXT_PUBLIC_DISCORD_WEBHOOK_URL is unset or still a placeholder — " +
+        "[Lakbay Kaagapay] NEXT_PUBLIC_DISCORD_WEBHOOK_URL is unset or still a placeholder — " +
           "contact form submissions will not be delivered until a real webhook URL is configured."
       );
     }

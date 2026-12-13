@@ -8,6 +8,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { MobileNavPanel } from "@/components/layout/MobileNavPanel";
+import { navLinks } from "@/lib/navLinks";
 
 function Harness({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = createRef<HTMLButtonElement>();
@@ -66,12 +67,11 @@ describe("MobileNavPanel (E1-F3-S2, docs/design-system.md §5/§7)", () => {
     expect(screen.getByRole("button", { name: "trigger" })).toHaveFocus();
   });
 
-  it("repeats all 6 nav links plus both CTAs ('Book a call' primary, 'Send a message' secondary)", () => {
+  it("repeats every nav link plus the 'Plan my trip' CTA", () => {
     render(<Harness open onClose={() => {}} />);
     const nav = screen.getByRole("navigation", { name: "Mobile" });
-    expect(nav.querySelectorAll("a")).toHaveLength(6);
-    expect(screen.getByRole("link", { name: "Book a call" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Send a message" })).toHaveAttribute("href", "/contact");
+    expect(nav.querySelectorAll("a")).toHaveLength(navLinks.length);
+    expect(screen.getByRole("link", { name: "Plan my trip" })).toHaveAttribute("href", "/contact");
   });
 
   it("close (X) button has an accessible name", () => {
@@ -82,7 +82,7 @@ describe("MobileNavPanel (E1-F3-S2, docs/design-system.md §5/§7)", () => {
   it("traps Tab focus inside the panel: Tab from the last focusable element wraps to the first", async () => {
     render(<Harness open onClose={() => {}} />);
     const closeButton = screen.getByRole("button", { name: "Close navigation menu" });
-    const sendMessageLink = screen.getByRole("link", { name: "Send a message" });
+    const sendMessageLink = screen.getByRole("link", { name: "Plan my trip" });
 
     sendMessageLink.focus();
     expect(sendMessageLink).toHaveFocus();

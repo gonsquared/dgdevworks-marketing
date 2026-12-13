@@ -74,10 +74,9 @@ describe("Security: no hardcoded secrets outside NEXT_PUBLIC_* env var usage", (
     expect(offenders).toEqual([]);
   });
 
-  it("the discord webhook and booking URL are only ever read via process.env.NEXT_PUBLIC_* accessors (src/lib/env.ts), not duplicated ad hoc", () => {
+  it("the discord webhook and site URL are only ever read via process.env.NEXT_PUBLIC_* accessors (src/lib/env.ts), not duplicated ad hoc", () => {
     const envSource = readFileSync(path.join(SRC_DIR, "lib/env.ts"), "utf8");
     expect(envSource).toContain("NEXT_PUBLIC_DISCORD_WEBHOOK_URL");
-    expect(envSource).toContain("NEXT_PUBLIC_BOOKING_URL");
 
     const envPath = path.join(SRC_DIR, "lib", "env.ts");
     const otherFiles = fileContents.filter(({ file }) => path.resolve(file) !== path.resolve(envPath));

@@ -9,7 +9,7 @@ import { PORTFOLIO_DISCLOSURE_DISMISSED_KEY } from "./fixtures";
  * a genuinely fresh, non-dismissed session for the modal to behave as a
  * first-time visitor would experience it.
  */
-const HEADING = "You're looking at a portfolio project";
+const HEADING = "This is a portfolio project";
 
 test.describe("PortfolioDisclosureModal (E1-F4-S2, docs/design-system.md §9)", () => {
   test("appears on first page load on the home route", async ({ page }) => {
@@ -22,7 +22,7 @@ test.describe("PortfolioDisclosureModal (E1-F4-S2, docs/design-system.md §9)", 
   test("appears on first page load on a second, non-home route (proves sitewide route scope)", async ({
     page,
   }) => {
-    await page.goto("/pricing");
+    await page.goto("/travel-guide");
     const dialog = page.getByRole("dialog", { name: HEADING });
     await expect(dialog).toBeVisible();
   });
@@ -84,7 +84,7 @@ test.describe("PortfolioDisclosureModal (E1-F4-S2, docs/design-system.md §9)", 
     // entirely, so the role query below must find nothing while inert —
     // proving the background is genuinely unreachable, not just visually
     // covered by the backdrop.
-    await expect(page.getByRole("link", { name: "Book a call" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Plan my trip" })).toHaveCount(0);
 
     await dialog.getByRole("button", { name: "Close portfolio notice" }).click();
     await expect(dialog).toBeHidden();
@@ -93,7 +93,7 @@ test.describe("PortfolioDisclosureModal (E1-F4-S2, docs/design-system.md §9)", 
       const el = page.locator(`#${id}`);
       await expect(el).not.toHaveAttribute("aria-hidden", "true");
     }
-    await expect(page.getByRole("link", { name: "Book a call" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Plan my trip" }).first()).toBeVisible();
   });
 
   test("'Get in touch' CTA dismisses the modal and navigates to /contact", async ({ page }) => {
@@ -113,7 +113,7 @@ test.describe("PortfolioDisclosureModal (E1-F4-S2, docs/design-system.md §9)", 
     await dialog.getByRole("button", { name: "Close portfolio notice" }).click();
     await expect(dialog).toBeHidden();
 
-    for (const route of ["/services", "/work", "/about", "/pricing", "/contact", "/"]) {
+    for (const route of ["/destinations", "/tours", "/travel-guide", "/about", "/contact", "/"]) {
       await page.goto(route);
       // Give the component's 300ms open-delay timer a chance to fire if it
       // were (incorrectly) going to reopen, then assert it never does.

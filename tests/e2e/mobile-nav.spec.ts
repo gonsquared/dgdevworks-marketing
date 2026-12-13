@@ -16,7 +16,9 @@ test.describe("Mobile nav (E1-F3-S2, docs/design-system.md §5/§7)", () => {
     page,
   }) => {
     await page.goto("/");
-    const hamburger = page.getByRole("button", { name: "Open navigation menu" });
+    // Located by aria-controls, not role: while the panel is open the header is
+    // (correctly) aria-hidden, which removes the button from role queries.
+    const hamburger = page.locator('button[aria-controls="mobile-nav-panel"]');
     await expect(hamburger).toBeVisible();
     await hamburger.click();
 
@@ -29,22 +31,21 @@ test.describe("Mobile nav (E1-F3-S2, docs/design-system.md §5/§7)", () => {
     await expect(hamburger).toBeFocused();
   });
 
-  test("booking CTA and hamburger remain visible on the bar (never buried inside the collapsed menu)", async ({
-    page,
-  }) => {
+  test("hamburger stays visible on the bar and the logo fits on one line", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "Book a call" }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeVisible();
+    const logo = page.getByRole("banner").getByRole("link", { name: "Lakbay Kaagapay, home" });
+    const box = await logo.boundingBox();
+    expect(box?.height ?? 0).toBeLessThan(40);
   });
 
-  test("mobile panel repeats all 6 nav links and both CTAs", async ({ page }) => {
+  test("mobile panel repeats every nav link and the 'Plan my trip' CTA", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Open navigation menu" }).click();
     const dialog = page.getByRole("dialog", { name: "Site navigation" });
-    for (const label of ["Home", "Services", "Work", "About", "Pricing", "Contact"]) {
+    for (const label of ["Destinations", "Tours", "Travel guide", "About", "Contact"]) {
       await expect(dialog.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
-    await expect(dialog.getByRole("link", { name: "Book a call" })).toBeVisible();
-    await expect(dialog.getByRole("link", { name: "Send a message" })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "Plan my trip" })).toBeVisible();
   });
 });

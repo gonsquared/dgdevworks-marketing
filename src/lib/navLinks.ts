@@ -3,12 +3,11 @@ export interface NavLink {
   label: string;
 }
 
-/** Shared nav item list — consumed by Nav, MobileNavPanel, and Footer's "Site" column. */
+/** Shared nav item list — consumed by Nav, MobileNavPanel, and Footer's site column. */
 export const navLinks: NavLink[] = [
-  { href: "/", label: "Home" },
-  { href: "/services", label: "Services" },
-  { href: "/work", label: "Work" },
+  { href: "/destinations", label: "Destinations" },
+  { href: "/tours", label: "Tours" },
+  { href: "/travel-guide", label: "Travel guide" },
   { href: "/about", label: "About" },
-  { href: "/pricing", label: "Pricing" },
   { href: "/contact", label: "Contact" },
 ];

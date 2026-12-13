@@ -1,6 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 
-export const PORTFOLIO_DISCLOSURE_DISMISSED_KEY = "dgdevworks-portfolio-disclosure-dismissed";
+export const PORTFOLIO_DISCLOSURE_DISMISSED_KEY = "lakbay-portfolio-disclosure-dismissed";
 
 /**
  * Shared fixture for the pre-existing E2E suite (everything except the tests

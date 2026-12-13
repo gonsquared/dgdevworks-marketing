@@ -1,49 +1,47 @@
 // Uses tests/e2e/fixtures.ts (not "@playwright/test" directly) so the
-// sitewide PortfolioDisclosureModal (E1-F4-S2) is pre-dismissed via
-// sessionStorage and never intercepts clicks on these unrelated nav flows.
+// sitewide PortfolioDisclosureModal is pre-dismissed via sessionStorage and
+// never intercepts clicks on these unrelated nav flows.
 import { test, expect } from "./fixtures";
 
 /**
- * E6-F1-S2: home -> service page -> case study -> back, against the
- * production-equivalent static export build served by playwright.config.ts.
+ * Critical browse flow against the static export: home -> destination
+ * guide (via the route signboard) -> a tour that goes there -> back to a
+ * destination guide from the tour page.
  */
-test.describe("Critical flow: Home -> Service -> Case study -> back", () => {
-  test("navigates from home through a service page to its related case study and back", async ({ page }) => {
+test.describe("Critical flow: Home -> Destination -> Tour -> Destination", () => {
+  test("navigates from the route signboard through a destination to its tour and back", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle(/DG DevWorks/);
+    await expect(page).toHaveTitle(/Lakbay Kaagapay/);
 
-    // Home -> a specific service via the services index rows. Selecting by
-    // href pattern (not link text) so this stays correct regardless of
-    // which component renders the row.
-    await page.locator('a[href^="/services/"]').first().click();
-    await expect(page).toHaveURL(/\/services\//);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.getByRole("heading", { name: /Where to\?/ }).locator("..").getByRole("link", { name: "Coron" }).click();
+    await expect(page).toHaveURL(/\/destinations\/coron$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Coron" })).toBeVisible();
 
-    // Service detail -> a related case study.
-    // Selecting by href pattern (not link text) so this stays correct
-    // regardless of which component renders the row.
-    const relatedCaseStudyLink = page.locator('a[href^="/work/"]').first();
-    await expect(relatedCaseStudyLink).toBeVisible();
-    const caseStudyHref = await relatedCaseStudyLink.getAttribute("href");
-    await relatedCaseStudyLink.click();
-    await expect(page).toHaveURL(new RegExp(caseStudyHref!.replace(/\//g, "\\/")));
+    const tourLink = page.locator('main h3 a[href^="/tours/"]').first();
+    const tourHref = await tourLink.getAttribute("href");
+    await tourLink.click();
+    await expect(page).toHaveURL(new RegExp(tourHref!.replace(/\//g, "\\/") + "$"));
+    await expect(page.getByRole("heading", { name: "Day by day" })).toBeVisible();
 
-    // Case study -> back to the related service via its cross-link.
-    const relatedServiceLink = page.locator('a[href^="/services/"]').first();
-    await expect(relatedServiceLink).toBeVisible();
-    await relatedServiceLink.click();
-    await expect(page).toHaveURL(/\/services\//);
+    await page.locator('main a[href^="/destinations/"]').last().click();
+    await expect(page).toHaveURL(/\/destinations\//);
   });
 
-  test("full nav bar reaches every top-level route with a 200 response and no console errors", async ({
-    page,
-  }) => {
+  test("every top-level route responds 200 with no console errors", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
-    for (const path of ["/", "/services", "/work", "/about", "/pricing", "/contact"]) {
+    for (const path of [
+      "/",
+      "/destinations",
+      "/tours",
+      "/travel-guide",
+      "/about",
+      "/contact",
+      "/credits",
+    ]) {
       const response = await page.goto(path);
       expect(response?.status(), `${path} should respond 200`).toBe(200);
     }
@@ -51,13 +49,13 @@ test.describe("Critical flow: Home -> Service -> Case study -> back", () => {
     expect(consoleErrors, `Unexpected console errors: ${consoleErrors.join("\n")}`).toEqual([]);
   });
 
-  test("invalid /services/[slug] and /work/[slug] routes 404 without a runtime crash", async ({ page }) => {
-    const badService = await page.goto("/services/does-not-exist");
-    expect(badService?.status()).toBe(404);
+  test("invalid destination and tour slugs 404 without a runtime crash", async ({ page }) => {
+    const badDestination = await page.goto("/destinations/atlantis");
+    expect(badDestination?.status()).toBe(404);
     await expect(page.getByRole("heading").first()).toBeVisible();
 
-    const badCaseStudy = await page.goto("/work/does-not-exist");
-    expect(badCaseStudy?.status()).toBe(404);
+    const badTour = await page.goto("/tours/does-not-exist");
+    expect(badTour?.status()).toBe(404);
     await expect(page.getByRole("heading").first()).toBeVisible();
   });
 });

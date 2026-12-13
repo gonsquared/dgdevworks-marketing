@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { getSiteUrl } from "./env";
 import { business } from "@/data/business";
-import type { CaseStudy, FAQItem, Service } from "@/data/types";
+import { photos } from "@/data/photos";
+import type { Destination, FAQItem, Tour } from "@/data/types";
 
 export interface RouteMetadataInput {
   title: string;
   description: string;
-  /** Path starting with "/", e.g. "/services/mvp-development". Use "" for the root. */
+  /** Path starting with "/", e.g. "/tours/palawan-island-trail". Use "" for the root. */
   path: string;
 }
 
@@ -30,6 +31,7 @@ export function buildMetadata({ title, description, path }: RouteMetadataInput):
       url,
       siteName: business.brandName,
       type: "website",
+      locale: "en_PH",
     },
     twitter: {
       card: "summary_large_image",
@@ -39,50 +41,75 @@ export function buildMetadata({ title, description, path }: RouteMetadataInput):
   };
 }
 
-/** Sitewide Person/ProfessionalService JSON-LD, injected once in the root layout. */
-export function personProfessionalServiceJsonLd() {
+/** Sitewide TravelAgency JSON-LD, injected once in the root layout. */
+export function travelAgencyJsonLd() {
   const siteUrl = getSiteUrl();
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Person",
-        "@id": `${siteUrl}/#person`,
-        name: "Daryll B. Gongon",
-        url: siteUrl,
-        jobTitle: "AI Engineer and Software Engineer",
-        sameAs: [business.socialLinks.linkedin, business.socialLinks.github, business.socialLinks.portfolio],
-      },
-      {
-        "@type": "ProfessionalService",
-        "@id": `${siteUrl}/#business`,
-        name: business.brandName,
-        url: siteUrl,
-        description: business.positioningCopy,
-        email: business.contactEmail,
-        founder: { "@id": `${siteUrl}/#person` },
-        sameAs: [business.socialLinks.linkedin, business.socialLinks.github],
-      },
-    ],
+    "@type": "TravelAgency",
+    "@id": `${siteUrl}/#business`,
+    name: business.brandName,
+    url: siteUrl,
+    description: business.positioningCopy,
+    slogan: business.tagline,
+    email: business.contactEmail,
+    telephone: business.phone,
+    image: `${siteUrl}${photos.hero.src}`,
+    currenciesAccepted: "PHP",
+    areaServed: { "@type": "Country", name: "Philippines" },
+    address: { "@type": "PostalAddress", addressLocality: "Cebu City", addressCountry: "PH" },
+    sameAs: [business.socialLinks.facebook, business.socialLinks.instagram],
   };
 }
 
-/** Service JSON-LD for a single /services/[slug] page. */
-export function serviceJsonLd(service: Service) {
+/** TouristTrip JSON-LD for a single /tours/[slug] page. */
+export function tourJsonLd(tour: Tour) {
   const siteUrl = getSiteUrl();
   return {
     "@context": "https://schema.org",
-    "@type": "Service",
-    name: service.title,
-    description: service.summary,
+    "@type": "TouristTrip",
+    name: tour.title,
+    description: tour.summary,
+    url: `${siteUrl}/tours/${tour.slug}`,
+    image: `${siteUrl}${photos[tour.photo].src}`,
+    touristType: tour.pace === "Active" ? "Adventure travellers" : "Leisure travellers",
     provider: { "@id": `${siteUrl}/#business` },
-    areaServed: "Worldwide",
+    itinerary: {
+      "@type": "ItemList",
+      numberOfItems: tour.itinerary.length,
+      itemListElement: tour.itinerary.map((day, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: `Day ${index + 1}: ${day.title}`,
+        description: day.body,
+      })),
+    },
     offers: {
       "@type": "Offer",
-      priceCurrency: "USD",
-      description: service.priceLabel,
+      price: tour.priceFromPhp,
+      priceCurrency: "PHP",
+      description: "From, per person, twin sharing. Land arrangements only.",
+      url: `${siteUrl}/tours/${tour.slug}`,
     },
-    url: `${siteUrl}/services/${service.slug}`,
+  };
+}
+
+/** TouristDestination JSON-LD for a single /destinations/[slug] page. */
+export function destinationJsonLd(destination: Destination) {
+  const siteUrl = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "TouristDestination",
+    name: destination.name,
+    description: destination.intro[0],
+    url: `${siteUrl}/destinations/${destination.slug}`,
+    image: `${siteUrl}${photos[destination.photo].src}`,
+    containedInPlace: { "@type": "Country", name: "Philippines" },
+    includesAttraction: destination.highlights.map((highlight) => ({
+      "@type": "TouristAttraction",
+      name: highlight.name,
+      description: highlight.detail,
+    })),
   };
 }
 
@@ -99,18 +126,5 @@ export function faqPageJsonLd(items: FAQItem[]) {
         text: item.answer,
       },
     })),
-  };
-}
-
-/** Lightweight CreativeWork/Article-style JSON-LD for case study pages (supplements Person/ProfessionalService). */
-export function caseStudyJsonLd(caseStudy: CaseStudy) {
-  const siteUrl = getSiteUrl();
-  return {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: caseStudy.title,
-    about: caseStudy.challenge,
-    author: { "@id": `${siteUrl}/#person` },
-    url: `${siteUrl}/work/${caseStudy.slug}`,
   };
 }

@@ -1,52 +1,52 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { Footer } from "@/components/layout/Footer";
 import { business } from "@/data/business";
+import { destinations } from "@/data/destinations";
 
-describe("Footer (E1-F3-S3)", () => {
+describe("Footer", () => {
   it("renders as a landmark with role=contentinfo", () => {
     render(<Footer />);
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
   });
 
-  it("renders contact email, LinkedIn, GitHub, and a personal portfolio link", () => {
+  it("shows the contact email as a mailto link", () => {
     render(<Footer />);
     expect(screen.getByRole("link", { name: business.contactEmail })).toHaveAttribute(
       "href",
       `mailto:${business.contactEmail}`
     );
-    expect(screen.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", business.socialLinks.linkedin);
-    expect(screen.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", business.socialLinks.github);
-    expect(screen.getByRole("link", { name: /Personal portfolio/ })).toHaveAttribute(
-      "href",
-      business.socialLinks.portfolio
-    );
   });
 
-  it("all external links use target=_blank rel=noopener noreferrer (security requirement)", () => {
+  it("links to every destination guide", () => {
     render(<Footer />);
-    for (const name of [/LinkedIn/, /GitHub/, /Personal portfolio/, /Book a call/]) {
+    const nav = screen.getByRole("navigation", { name: "Destinations" });
+    for (const destination of destinations) {
+      expect(within(nav).getByRole("link", { name: destination.name })).toHaveAttribute(
+        "href",
+        `/destinations/${destination.slug}`
+      );
+    }
+  });
+
+  it("links to the photo credits page required by the CC licenses", () => {
+    render(<Footer />);
+    expect(screen.getByRole("link", { name: "Photo credits" })).toHaveAttribute("href", "/credits");
+  });
+
+  it("all external links use target=_blank rel=noopener noreferrer", () => {
+    render(<Footer />);
+    for (const name of [/Facebook/, /Instagram/]) {
       const link = screen.getByRole("link", { name });
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
   });
 
-  it("renders the trust-signal line and a copyright notice", () => {
+  it("states the copyright and that this is a portfolio project", () => {
     render(<Footer />);
-    expect(screen.getByText(business.footerTrustLine)).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} DG DevWorks`))).toBeInTheDocument();
-  });
-
-  it("each footer link list is wrapped in its own labeled <nav aria-label>", () => {
-    render(<Footer />);
-    expect(screen.getByRole("navigation", { name: "Site" })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Connect" })).toBeInTheDocument();
-  });
-
-  it("uses an asymmetric 5/2/2/3 column layout at the lg breakpoint (BROADSHEET chrome)", () => {
-    const { container } = render(<Footer />);
-    const grid = container.querySelector(".grid");
-    expect(grid).toHaveClass("lg:grid-cols-12");
+    expect(
+      screen.getByText(new RegExp(`© ${new Date().getFullYear()} Lakbay Kaagapay. A portfolio project`))
+    ).toBeInTheDocument();
   });
 });

@@ -10,7 +10,7 @@
  * docs/api-contract.md and .env.example).
  */
 
-const PLACEHOLDER_SITE_URL = "https://www.dgdevworks.com";
+const PLACEHOLDER_SITE_URL = "https://www.lakbaykaagapay.ph";
 const PLACEHOLDER_DISCORD_WEBHOOK_URL =
   "https://discord.com/api/webhooks/PLACEHOLDER/PLACEHOLDER";
 const PLACEHOLDER_BOOKING_URL = "https://cal.com/dgdevworks/placeholder";

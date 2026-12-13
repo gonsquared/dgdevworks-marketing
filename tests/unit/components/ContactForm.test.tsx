@@ -23,8 +23,8 @@ describe("ContactForm (E5-F1-S1 / E5-F1-S2)", () => {
     return {
       name: screen.getByLabelText("Name"),
       email: screen.getByLabelText("Email"),
-      message: screen.getByLabelText("Message"),
-      submit: screen.getByRole("button", { name: "Send message" }),
+      message: screen.getByLabelText("Tell us about the trip"),
+      submit: screen.getByRole("button", { name: "Send my enquiry" }),
     };
   }
 
@@ -43,7 +43,7 @@ describe("ContactForm (E5-F1-S1 / E5-F1-S2)", () => {
 
     expect(await screen.findByText("Please enter your name.")).toBeInTheDocument();
     expect(screen.getByText("Please enter your email.")).toBeInTheDocument();
-    expect(screen.getByText("Please enter a message.")).toBeInTheDocument();
+    expect(screen.getByText("Tell us a little about the trip you have in mind.")).toBeInTheDocument();
     expect(submitContactFormMock).not.toHaveBeenCalled();
   });
 
@@ -52,7 +52,7 @@ describe("ContactForm (E5-F1-S1 / E5-F1-S2)", () => {
     const { name, email, message, submit } = getFields();
     await userEvent.type(name, "Jane Founder");
     await userEvent.type(email, "not-an-email");
-    await userEvent.type(message, "Interested in an MVP build.");
+    await userEvent.type(message, "Two of us, Palawan in March.");
     await userEvent.click(submit);
 
     expect(await screen.findByText("Please enter a valid email address.")).toBeInTheDocument();
@@ -104,7 +104,7 @@ describe("ContactForm (E5-F1-S1 / E5-F1-S2)", () => {
 
     resolveSubmit({ ok: true });
 
-    expect(await screen.findByText(/Thanks, your message has been sent/)).toBeInTheDocument();
+    expect(await screen.findByText(/Salamat! Your enquiry is in/)).toBeInTheDocument();
   });
 
   it("shows a generic, retry-friendly error state on failure — never raw fetch/HTTP details", async () => {
@@ -117,7 +117,7 @@ describe("ContactForm (E5-F1-S1 / E5-F1-S2)", () => {
     await userEvent.type(message, "We'd like to talk about an MVP build.");
     await userEvent.click(submit);
 
-    const status = await screen.findByText(/Something went wrong sending your message/);
+    const status = await screen.findByText(/Your enquiry didn't send/);
     expect(status).toBeInTheDocument();
     // Must never leak implementation details.
     expect(status.textContent).not.toMatch(/fetch|TypeError|stack|500|network error/i);
@@ -150,7 +150,7 @@ describe("ContactForm (E5-F1-S1 / E5-F1-S2)", () => {
     await userEvent.type(honeypot, "http://spam.example.com");
     await userEvent.click(submit);
 
-    expect(await screen.findByText(/Thanks, your message has been sent/)).toBeInTheDocument();
+    expect(await screen.findByText(/Salamat! Your enquiry is in/)).toBeInTheDocument();
     expect(submitContactFormMock).not.toHaveBeenCalled();
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("honeypot"));
 

@@ -7,7 +7,6 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { navLinks } from "@/lib/navLinks";
 import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/Button";
-import { getBookingUrl } from "@/lib/env";
 
 export interface MobileNavPanelProps {
   open: boolean;
@@ -27,7 +26,6 @@ export function MobileNavPanel({ open, onClose, triggerRef }: MobileNavPanelProp
   const pathname = usePathname();
   const panelRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
-  const bookingUrl = getBookingUrl();
 
   useEffect(() => {
     if (!open) return;
@@ -137,7 +135,7 @@ export function MobileNavPanel({ open, onClose, triggerRef }: MobileNavPanelProp
                       href={link.href}
                       onClick={onClose}
                       aria-current={isActive ? "page" : undefined}
-                      className="heading-h3 text-text-primary data-[active=true]:text-accent"
+                      className="heading-display text-text-primary data-[active=true]:text-accent"
                       data-active={isActive}
                     >
                       {link.label}
@@ -153,11 +151,8 @@ export function MobileNavPanel({ open, onClose, triggerRef }: MobileNavPanelProp
           </nav>
 
           <div className="flex flex-col gap-3 border-t border-border px-8 py-6">
-            <Button href={bookingUrl} external variant="solid" size="lg" onClick={onClose}>
-              Book a call
-            </Button>
-            <Button href="/contact" variant="outline" size="lg" onClick={onClose}>
-              Send a message
+            <Button href="/contact" variant="solid" size="lg" onClick={onClose}>
+              Plan my trip
             </Button>
           </div>
         </motion.div>

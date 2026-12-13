@@ -8,19 +8,19 @@ const WEBHOOK_PATTERN = "**/api/webhooks/**";
 test.describe("Contact form (E6-F1-S2) — webhook mocked/stubbed, never hits the real Discord endpoint", () => {
   test("blocks submission of empty required fields with visible validation errors", async ({ page }) => {
     await page.goto("/contact");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByRole("button", { name: "Send my enquiry" }).click();
 
     await expect(page.getByText("Please enter your name.")).toBeVisible();
     await expect(page.getByText("Please enter your email.")).toBeVisible();
-    await expect(page.getByText("Please enter a message.")).toBeVisible();
+    await expect(page.getByText("Tell us a little about the trip you have in mind.")).toBeVisible();
   });
 
   test("rejects a malformed email", async ({ page }) => {
     await page.goto("/contact");
     await page.getByLabel("Name").fill("Jane Founder");
     await page.getByLabel("Email").fill("not-an-email");
-    await page.getByLabel("Message").fill("Interested in an MVP build.");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByLabel("Tell us about the trip").fill("Two of us, Palawan in March.");
+    await page.getByRole("button", { name: "Send my enquiry" }).click();
 
     await expect(page.getByText("Please enter a valid email address.")).toBeVisible();
   });
@@ -41,10 +41,10 @@ test.describe("Contact form (E6-F1-S2) — webhook mocked/stubbed, never hits th
     await page.goto("/contact");
     await page.getByLabel("Name").fill("Jane Founder");
     await page.getByLabel("Email").fill("jane@startup.com");
-    await page.getByLabel("Message").fill("We'd like to talk about an MVP build.");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByLabel("Tell us about the trip").fill("Family of four, Bohol over Christmas.");
+    await page.getByRole("button", { name: "Send my enquiry" }).click();
 
-    await expect(page.getByText(/Thanks, your message has been sent/)).toBeVisible();
+    await expect(page.getByText(/Salamat! Your enquiry is in/)).toBeVisible();
     expect(webhookCalled).toBe(true);
   });
 
@@ -56,10 +56,10 @@ test.describe("Contact form (E6-F1-S2) — webhook mocked/stubbed, never hits th
     await page.goto("/contact");
     await page.getByLabel("Name").fill("Jane Founder");
     await page.getByLabel("Email").fill("jane@startup.com");
-    await page.getByLabel("Message").fill("We'd like to talk about an MVP build.");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByLabel("Tell us about the trip").fill("Family of four, Bohol over Christmas.");
+    await page.getByRole("button", { name: "Send my enquiry" }).click();
 
-    const status = page.getByText(/Something went wrong sending your message/);
+    const status = page.getByText(/Your enquiry didn't send/);
     await expect(status).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/500|Internal Server Error|TypeError/);
   });
@@ -74,19 +74,19 @@ test.describe("Contact form (E6-F1-S2) — webhook mocked/stubbed, never hits th
     await page.goto("/contact");
     await page.getByLabel("Name").fill("Jane Founder");
     await page.getByLabel("Email").fill("jane@startup.com");
-    await page.getByLabel("Message").fill("We'd like to talk about an MVP build.");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByLabel("Tell us about the trip").fill("Family of four, Bohol over Christmas.");
+    await page.getByRole("button", { name: "Send my enquiry" }).click();
 
-    await expect(page.getByText(/receiving a lot of messages/)).toBeVisible();
+    await expect(page.getByText(/receiving a lot of enquiries/)).toBeVisible();
   });
 
   test("honeypot field is not reachable via sequential keyboard Tab navigation", async ({ page }) => {
     await page.goto("/contact");
     await page.getByLabel("Name").focus();
     await page.keyboard.press("Tab"); // -> Email
-    await page.keyboard.press("Tab"); // -> Message
-    // Honeypot must never receive focus via Tab (tabindex=-1); the next
-    // focusable stop from Message should be the submit button.
+    await page.keyboard.press("Tab"); // -> trip select
+    // Honeypot must never receive focus via Tab (tabindex=-1), wherever it
+    // sits in the DOM relative to the optional trip fields.
     await page.keyboard.press("Tab");
     const focused = await page.evaluate(() => document.activeElement?.getAttribute("name"));
     expect(focused).not.toBe("company");

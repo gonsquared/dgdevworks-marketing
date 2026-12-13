@@ -3,18 +3,18 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/services",
+  usePathname: () => "/tours/palawan-island-trail",
 }));
 
 import { Nav } from "@/components/layout/Nav";
 import { navLinks } from "@/lib/navLinks";
 
-describe("Nav (E1-F3-S2)", () => {
+describe("Nav", () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
 
-  it("renders links to Home, Services, Work, About, Pricing, Contact", () => {
+  it("renders every primary nav link", () => {
     render(<Nav />);
     const primaryNav = screen.getByRole("navigation", { name: "Primary" });
     for (const link of navLinks) {
@@ -22,23 +22,18 @@ describe("Nav (E1-F3-S2)", () => {
     }
   });
 
-  it("renders a persistent 'Book a call' button reading NEXT_PUBLIC_BOOKING_URL, opened safely", () => {
+  it("renders a persistent 'Plan my trip' button linking to /contact", () => {
     render(<Nav />);
-    const bookLinks = screen.getAllByRole("link", { name: "Book a call" });
-    expect(bookLinks.length).toBeGreaterThan(0);
-    for (const link of bookLinks) {
-      expect(link).toHaveAttribute("target", "_blank");
-      expect(link).toHaveAttribute("rel", "noopener noreferrer");
-      expect(link.getAttribute("href")?.length).toBeGreaterThan(0);
-    }
+    expect(screen.getByRole("link", { name: "Plan my trip" })).toHaveAttribute("href", "/contact");
   });
 
   it("marks the active route with aria-current=page", () => {
     render(<Nav />);
     const primaryNav = screen.getByRole("navigation", { name: "Primary" });
-    const activeLink = within(primaryNav).getByRole("link", { name: "Services" });
+    // Nested routes keep their section highlighted.
+    const activeLink = within(primaryNav).getByRole("link", { name: "Tours" });
     expect(activeLink).toHaveAttribute("aria-current", "page");
-    const inactiveLink = within(primaryNav).getByRole("link", { name: "Home" });
+    const inactiveLink = within(primaryNav).getByRole("link", { name: "Destinations" });
     expect(inactiveLink).not.toHaveAttribute("aria-current");
   });
 
@@ -54,7 +49,7 @@ describe("Nav (E1-F3-S2)", () => {
     expect(screen.getByRole("dialog", { name: "Site navigation" })).toBeInTheDocument();
   });
 
-  it("inerts the header's own content (logo, book-a-call buttons, hamburger) while the mobile panel is open, and releases it on Escape", async () => {
+  it("inerts the header's own content (logo, plan-my-trip button, hamburger) while the mobile panel is open, and releases it on Escape", async () => {
     render(<Nav />);
     const hamburger = screen.getByRole("button", { name: "Open navigation menu" });
 
@@ -70,7 +65,7 @@ describe("Nav (E1-F3-S2)", () => {
     expect(hamburger).toHaveFocus();
   });
 
-  it("uses the 64px BROADSHEET header height", () => {
+  it("uses the 64px header height", () => {
     render(<Nav />);
     const header = screen.getByRole("banner");
     expect(header).toHaveClass("h-16");

@@ -1,13 +1,14 @@
-# DG DevWorks Marketing Site
+# Lakbay Kaagapay: Philippine Travel & Tours Site
 
-Marketing/portfolio site for DG DevWorks — a fully static, frontend-only Next.js site. There is no backend service and no database; the contact form POSTs directly from the browser to a Discord incoming webhook.
+Portfolio build of a Philippine travel and tours brand, Lakbay Kaagapay ("journey companion") — a fully static, frontend-only Next.js site covering ten destination guides, nine sample tours, a month-by-month travel guide, and a trip-enquiry form. There is no backend service and no database; the contact form POSTs directly from the browser to a Discord incoming webhook.
 
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router), TypeScript (`strict: true`)
 - **Runtime / package manager:** [Bun](https://bun.sh) (`bun.lock` present in the repo — this is the only lockfile; use Bun for all installs/scripts)
 - **Styling:** Tailwind CSS v4, `@theme inline` design tokens in `src/app/globals.css`
-- **Fonts:** Inter (body/sans), Space Grotesk (headings), IBM Plex Mono (monospace/annotations), all loaded via `next/font/google`; see [Typography](#typography) below
+- **Fonts:** Figtree (body/sans) and Big Shoulders (condensed display, with its optical-size axis), loaded via `next/font/google`; see [Typography](#typography) below
+- **Photography:** 16 Wikimedia Commons photos (CC BY / CC BY-SA / CC0) in `public/images/`, attributed on `/credits` from `src/data/photos.ts`
 - **Animation:** Framer Motion
 - **Unit/component testing:** Vitest + React Testing Library + jsdom + `vitest-axe`
 - **E2E testing:** Playwright + `@axe-core/playwright`
@@ -50,11 +51,11 @@ bunx serve out
 ```
 src/
   app/                  App Router routes (pages, layouts, sitemap.ts, robots.ts, opengraph-image.tsx)
-    about/ contact/ pricing/ services/ services/[slug]/ work/ work/[slug]/
+    about/ contact/ credits/ destinations/ destinations/[slug]/ tours/ tours/[slug]/ travel-guide/
   components/
     layout/             Nav, Footer, MobileNavPanel, PortfolioDisclosureModal, ThemeToggle, Logotype
     ui/                 Reusable primitives: Button, Card, Section, CTABand, FAQAccordion, ScrollReveal, Badge, SpecLabel, StatCallout
-  data/                 Typed content data (services, caseStudies, pricing, business, faq, portfolioDisclosure, types)
+  data/                 Typed content data (destinations, tours, seasons, travelGuide, photos, business, faq, portfolioDisclosure, types)
   lib/                  env.ts (env var accessors), discord.ts (webhook submission), theme.ts, seo.ts, navLinks.ts
 docs/                   Internal planning notes — design spec, API contract, dev-stories tracker, session log (gitignored, local-only; not part of a fresh clone)
 tests/
@@ -66,15 +67,12 @@ out/                    Build output (static export) — generated, not committe
 
 ## Typography
 
-Three typefaces, all loaded via `next/font/google` in `src/app/layout.tsx` and exposed as CSS custom properties, mapped to role tokens in the Tailwind v4 `@theme inline` block in `src/app/globals.css`:
-
-| Role token | Raw variable | Font | Usage |
+| Token | Variable | Font | Used for |
 | --- | --- | --- | --- |
-| `--font-sans` | `--font-inter` | Inter | Body copy, UI text, `.heading-h3`/`.heading-h4` (weight 600) |
-| `--font-heading` | `--font-space-grotesk` | Space Grotesk | `.heading-masthead`, `.heading-display`, `.heading-h2` (weight 500), `.text-voice` (weight 400) |
-| `--font-mono` | `--font-ibm-plex-mono` | IBM Plex Mono | Monospace figures/annotations (`.font-mono-figure`, `.font-mono-annotation`) |
+| `--font-sans` | `--font-figtree` | Figtree | Body copy, UI text, `.heading-h4` |
+| `--font-heading` | `--font-big-shoulders` | Big Shoulders | `.heading-masthead`, `.heading-display`, `.heading-h2`, `.heading-h3`, and the jeepney route signboard (`.signboard-text`) |
 
-Space Grotesk replaced Instrument Serif as the heading font (see `docs/dev-stories-tracker.md`, Epic 1 / Feature 1.1). Space Grotesk is loaded as a variable font (weights 300–700 available, no `weight` prop passed to `next/font/google`) rather than a fixed static weight. A future story may move `.heading-h3`/`.heading-h4` from Inter onto `--font-heading`; see the Final Backlog Review in `docs/dev-stories-tracker.md`.
+Big Shoulders is a condensed signage face chosen to echo hand-painted jeepney route boards. `next/font` has no fallback metrics for it, so `layout.tsx` sets `adjustFontFallback: false` with a condensed system fallback stack.
 
 ## Environment Variables
 
@@ -162,11 +160,11 @@ Steps to deploy:
 
 ## Architecture Summary
 
-- **Next.js 16 App Router, static export.** All 16 routes (11 route templates, including 2 dynamic `[slug]` templates for services and case studies) are pre-rendered at build time via `generateStaticParams()`. No server runtime, no API routes, no middleware.
-- **No backend, no database, no API, no Docker.** All content (services, case studies, pricing, business/contact info, FAQ, portfolio-disclosure copy) lives in typed TypeScript data files under `src/data/`, imported directly by pages and components. There is no CMS, no persistence layer, no `app/api/*` route handlers, and no containerization: the project builds to a static export and deploys directly to Vercel (see [Build / Deployment](#build--deployment)).
+- **Next.js 16 App Router, static export.** Every route (home, 10 destination guides, 9 tours, travel guide, about, contact, credits) is pre-rendered at build time via `generateStaticParams()`. No server runtime, no API routes, no middleware.
+- **No backend, no database, no API, no Docker.** All content (destinations, tours, seasons, travel guide, photos, business/contact info, FAQ, portfolio-disclosure copy) lives in typed TypeScript data files under `src/data/`, imported directly by pages and components. There is no CMS, no persistence layer, no `app/api/*` route handlers, and no containerization: the project builds to a static export and deploys directly to Vercel (see [Build / Deployment](#build--deployment)).
 - **Contact form → Discord webhook.** The `/contact` form POSTs directly from the browser to a Discord incoming webhook URL (`NEXT_PUBLIC_DISCORD_WEBHOOK_URL`), formatted as an embed. This is the site's only external integration.
 - **Theming.** Light-default / dark-toggle theme implemented via CSS custom properties and a `data-theme` attribute on `<html>`, set by a blocking inline script in the root layout before first paint (no flash of incorrect theme), with preference persisted via `localStorage`.
-- **SEO/AEO/GEO.** Per-route `generateMetadata()`, `app/sitemap.ts` / `app/robots.ts` driven by the same data used for `generateStaticParams()`, per-route Open Graph images (`opengraph-image.tsx`, including 8 dynamic ones for services/case studies), and JSON-LD structured data (`Person`/`ProfessionalService` sitewide, `Service` per service page, `FAQPage` on `/pricing` and `/contact`).
+- **SEO/AEO/GEO.** Per-route `generateMetadata()`, `app/sitemap.ts` / `app/robots.ts` driven by the same data used for `generateStaticParams()`, per-route Open Graph images (`opengraph-image.tsx`, photo-backed, one per destination and tour), and JSON-LD structured data (`TravelAgency` sitewide, `TouristDestination` per destination, `TouristTrip` per tour, `FAQPage` on `/travel-guide` and `/contact`).
 - **Portfolio disclosure modal.** A sitewide, session-scoped modal (`src/components/layout/PortfolioDisclosureModal.tsx`) shown once per browser session on first load, disclosing this is a portfolio project and linking to `/contact`.
 
 Deeper rationale behind these decisions (why, not just how) lives in internal planning notes (`docs/`) that are gitignored and not part of a fresh clone.
@@ -183,16 +181,16 @@ Deeper rationale behind these decisions (why, not just how) lives in internal pl
 
 These carry over from the project's design spec:
 
-- **Pricing figures** (`src/data/pricing.ts`) are placeholder values pending confirmation (flagged in-code with a comment).
+- **Tour prices** (`src/data/tours.ts`) are realistic samples benchmarked against 2026 operator listings, not live rates. **Visitor fees** in `src/data/destinations.ts` are indicative as of 2026 and change often.
 - **Real booking URL** — `NEXT_PUBLIC_BOOKING_URL` still points at a placeholder (`https://cal.com/dgdevworks/placeholder`); replace with a real scheduling link before launch.
 - **Real production domain** — `NEXT_PUBLIC_SITE_URL` still points at a placeholder value; confirm/replace before launch (affects canonical URLs, sitemap, OG metadata).
-- **Case study copy review** — case study content should get a final review pass before public launch.
+- **Contact details** in `src/data/business.ts` (email, phone, socials) are placeholders.
 - **Live Vercel deployment verification** — see [Build / Deployment](#build--deployment) above.
 - **Known accessibility defects (open):** a WCAG AA color-contrast issue in the Footer (`text-text-tertiary` usage) and a WCAG 1.4.1 use-of-color issue on the About page's inline portfolio link (tracked internally as stories `E1-F3-S3` and `E3-F3-S1`).
 
 ## Contributing
 
 - Run `bun run typecheck`, `bun run lint`, `bun run test`, and `bun run test:e2e` before opening a PR.
-- Content changes (services, case studies, pricing, business info) should go through the typed data files in `src/data/`, not hardcoded inline copy in components/pages.
+- Content changes (destinations, tours, seasons, business info) should go through the typed data files in `src/data/`, not hardcoded inline copy in components/pages.
 - New environment variables must be added to `.env.example` and documented in this README's Environment Variables table, and read via a typed accessor in `src/lib/env.ts` rather than `process.env` ad hoc (enforced by `tests/unit/security/security.test.ts`).
 - **TODO:** no formal branch/PR/commit-message convention has been documented yet for this repo; follow the existing commit history style in the meantime.
