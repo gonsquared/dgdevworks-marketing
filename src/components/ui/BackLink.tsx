@@ -10,7 +10,7 @@ export function BackLink({ href, label }: BackLinkProps) {
   return (
     <Link
       href={href}
-      className="group font-mono-annotation text-text-secondary hover:text-accent focus-visible:text-accent mb-8 inline-flex items-center gap-2 transition-colors duration-150"
+      className="group text-ui text-text-secondary hover:text-accent focus-visible:text-accent mb-8 inline-flex items-center gap-2 transition-colors duration-150"
     >
       <span
         aria-hidden="true"

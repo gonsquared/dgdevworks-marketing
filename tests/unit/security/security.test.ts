@@ -62,38 +62,22 @@ describe("Security: no open-redirect vectors", () => {
   });
 });
 
-describe("Security: no hardcoded secrets outside NEXT_PUBLIC_* env var usage", () => {
-  it("no source file contains a hardcoded Discord webhook URL other than the documented placeholder", () => {
-    const offenders: string[] = [];
-    const realWebhookPattern = /discord\.com\/api\/webhooks\/\d{10,}\/[A-Za-z0-9_-]{20,}/;
-    for (const { file, content } of fileContents) {
-      if (realWebhookPattern.test(content) && !content.includes("PLACEHOLDER")) {
-        offenders.push(path.relative(SRC_DIR, file));
-      }
-    }
-    expect(offenders).toEqual([]);
-  });
-
-  it("the discord webhook and booking URL are only ever read via process.env.NEXT_PUBLIC_* accessors (src/lib/env.ts), not duplicated ad hoc", () => {
-    const envSource = readFileSync(path.join(SRC_DIR, "lib/env.ts"), "utf8");
-    expect(envSource).toContain("NEXT_PUBLIC_DISCORD_WEBHOOK_URL");
-    expect(envSource).toContain("NEXT_PUBLIC_BOOKING_URL");
-
+describe("Security: env vars are read in one place", () => {
+  it("the site URL is only ever read via the NEXT_PUBLIC_* accessors in src/lib/env.ts, not duplicated ad hoc", () => {
     const envPath = path.join(SRC_DIR, "lib", "env.ts");
     const otherFiles = fileContents.filter(({ file }) => path.resolve(file) !== path.resolve(envPath));
     const offenders = otherFiles
-      .filter(({ content }) => /process\.env\.NEXT_PUBLIC_(DISCORD_WEBHOOK_URL|BOOKING_URL|SITE_URL)/.test(content))
+      .filter(({ content }) => /process\.env\.NEXT_PUBLIC_SITE_URL/.test(content))
       .map(({ file }) => path.relative(SRC_DIR, file));
     expect(offenders, "process.env read ad hoc outside src/lib/env.ts").toEqual([]);
   });
 });
 
-describe("Security: error handling does not leak implementation details", () => {
-  it("ContactForm's user-facing error copy never includes raw fetch/HTTP/stack terminology", () => {
-    const source = readFileSync(path.join(SRC_DIR, "components/ContactForm.tsx"), "utf8");
-    const friendlyMessages = source.match(/return\s+"[^"]*";/g) ?? [];
-    for (const msg of friendlyMessages) {
-      expect(msg).not.toMatch(/fetch|stack trace|TypeError|500|ECONNREFUSED/i);
-    }
+describe("Security: the demo contact form never sends visitor data", () => {
+  it("no source file makes a network request (fetch, XHR, sendBeacon)", () => {
+    const offenders = fileContents
+      .filter(({ content }) => /\bfetch\(|XMLHttpRequest|sendBeacon/.test(content))
+      .map(({ file }) => path.relative(SRC_DIR, file));
+    expect(offenders).toEqual([]);
   });
 });

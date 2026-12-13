@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { services } from "@/data/services";
-import { caseStudies } from "@/data/caseStudies";
+import { destinations } from "@/data/destinations";
+import { tours } from "@/data/tours";
 import { getSiteUrl } from "@/lib/env";
 
 // Required for static export (`output: 'export'`) — forces build-time generation.
@@ -8,32 +8,33 @@ export const dynamic = "force-static";
 
 /**
  * Generated from the same slug lists consumed by generateStaticParams() on
- * the service/case-study detail pages, so the sitemap can never drift out
- * of sync with the actual pre-rendered routes (14 pages total).
+ * the destination and tour detail pages, so the sitemap can never drift out
+ * of sync with the pre-rendered routes.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getSiteUrl();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, changeFrequency: "monthly", priority: 1 },
-    { url: `${siteUrl}/services`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${siteUrl}/work`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${siteUrl}/about`, changeFrequency: "yearly", priority: 0.6 },
-    { url: `${siteUrl}/pricing`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${siteUrl}/destinations`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${siteUrl}/tours`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${siteUrl}/travel-guide`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${siteUrl}/about`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${siteUrl}/contact`, changeFrequency: "yearly", priority: 0.7 },
+    { url: `${siteUrl}/credits`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
-  const serviceRoutes: MetadataRoute.Sitemap = services.map((service) => ({
-    url: `${siteUrl}/services/${service.slug}`,
+  const destinationRoutes: MetadataRoute.Sitemap = destinations.map((destination) => ({
+    url: `${siteUrl}/destinations/${destination.slug}`,
     changeFrequency: "monthly",
-    priority: 0.9,
+    priority: 0.8,
   }));
 
-  const caseStudyRoutes: MetadataRoute.Sitemap = caseStudies.map((caseStudy) => ({
-    url: `${siteUrl}/work/${caseStudy.slug}`,
+  const tourRoutes: MetadataRoute.Sitemap = tours.map((tour) => ({
+    url: `${siteUrl}/tours/${tour.slug}`,
     changeFrequency: "monthly",
-    priority: 0.7,
+    priority: 0.8,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...caseStudyRoutes];
+  return [...staticRoutes, ...destinationRoutes, ...tourRoutes];
 }

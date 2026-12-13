@@ -1,94 +1,154 @@
 /**
- * Shared content-layer types. These mirror the canonical shapes documented
- * in docs/api-contract.md ("Shared Models") — keep both in sync.
+ * Shared content-layer types for the Lakbay Kaagapay travel site. Every page
+ * renders from these typed modules in src/data — there is no CMS or runtime
+ * data fetching.
  */
 
-export type ServiceSlug =
-  | "mvp-development"
-  | "marketing-sites"
-  | "modernization"
-  | "fractional";
+export type PhotoKey =
+  | "hero"
+  | "el-nido"
+  | "coron"
+  | "siargao"
+  | "sugba-lagoon"
+  | "bohol"
+  | "panglao"
+  | "cebu"
+  | "moalboal"
+  | "boracay"
+  | "cordillera"
+  | "sagada"
+  | "vigan"
+  | "siquijor"
+  | "batanes"
+  | "sabtang";
 
-/** Mirrors the portfolio project slugs (portfolio/src/app/projects/*) so URLs match across both sites. */
-export type CaseStudySlug =
-  | "dg-devteam"
-  | "n8n-reservation-automation"
-  | "moments-cafe-wordpress"
-  | "dgdevworks-marketing";
-
-export interface CaseStudyImage {
+export interface Photo {
   src: string;
   alt: string;
   width: number;
   height: number;
-  /** Short visible caption, e.g. "Home". */
-  caption?: string;
+  /** Wikimedia Commons attribution — required by the CC BY / CC BY-SA licenses. */
+  credit: {
+    title: string;
+    author: string;
+    license: string;
+    sourceUrl: string;
+  };
 }
 
-export interface Service {
-  slug: ServiceSlug;
-  title: string;
-  summary: string;
-  /** First-person framing of idealClient, for the services-index situational
-   * chooser. Optional and additive. */
-  situation?: string;
-  includes: string[];
-  process: string[];
-  idealClient: string;
-  priceLabel: string;
-  relatedCaseStudySlugs: CaseStudySlug[];
-}
+export type IslandGroup = "Luzon" | "Visayas" | "Mindanao" | "Palawan";
 
-export interface CaseStudy {
-  slug: CaseStudySlug;
-  title: string;
-  challenge: string;
-  approach: string;
-  impact: string[];
-  /** A single quantified figure pulled from impact[], for the home page
-   * proof strip and the case-study index/lead rendering. Optional and
-   * additive — never fabricated beyond what impact[] already states. */
-  headlineStat?: { value: string; label: string };
-  relatedServiceSlugs: ServiceSlug[];
-  /** Short project type line, e.g. "n8n automation". */
-  context: string;
-  /** Stack / technique tags, shown on the detail page. */
-  tags: string[];
-  /** Lead image, served from /public/work/<slug>/. */
-  image?: CaseStudyImage;
-  /** Optional screenshot gallery for the detail page, split by viewport. */
-  screenshots?: { desktop: CaseStudyImage[]; mobile: CaseStudyImage[] };
-  /** Public live site, when there is one. */
-  liveUrl?: string;
-  /** Public source repository, when there is one. */
-  sourceUrl?: string;
-  /** Absolute URL of the full write-up on the personal portfolio. */
-  fullCaseStudyUrl: string;
-}
+export type DestinationSlug =
+  | "el-nido"
+  | "coron"
+  | "siargao"
+  | "bohol"
+  | "cebu"
+  | "boracay"
+  | "cordillera"
+  | "vigan"
+  | "siquijor"
+  | "batanes";
 
-export interface PricingPackage {
-  slug: string;
+export interface Highlight {
   name: string;
-  priceLabel: string;
-  timeframe: string;
-  rangeNote: string;
+  detail: string;
 }
 
-export interface PricingData {
-  hourlyRate: number;
-  packages: PricingPackage[];
+export interface Fee {
+  label: string;
+  amount: string;
+}
+
+export interface Destination {
+  slug: DestinationSlug;
+  name: string;
+  /** Province / area line, e.g. "Northern Palawan". */
+  area: string;
+  islandGroup: IslandGroup;
+  /** One-line hook used on cards and the route board. */
+  tagline: string;
+  intro: string[];
+  photo: PhotoKey;
+  secondaryPhoto?: PhotoKey;
+  highlights: Highlight[];
+  bestTime: string;
+  gettingThere: string;
+  localTip: string;
+  /** Common visitor fees. Indicative, as of 2026 — LGUs change these often. */
+  fees: Fee[];
+}
+
+export type TourSlug =
+  | "palawan-island-trail"
+  | "siargao-salt-and-swell"
+  | "bohol-hills-and-tarsiers"
+  | "cebu-canyons-and-sardines"
+  | "cordillera-terraces-trek"
+  | "boracay-sunset-sail"
+  | "siquijor-folk-and-falls"
+  | "batanes-edge-of-the-north"
+  | "ilocos-heritage-road";
+
+export type TourPace = "Easy" | "Moderate" | "Active";
+
+export interface ItineraryDay {
+  title: string;
+  body: string;
+}
+
+export interface Tour {
+  slug: TourSlug;
+  title: string;
+  tagline: string;
+  summary: string;
+  destinationSlugs: DestinationSlug[];
+  days: number;
+  nights: number;
+  /** Lowest per-person price in pesos, twin sharing, land arrangements only. */
+  priceFromPhp: number;
+  pace: TourPace;
+  groupSize: string;
+  startsIn: string;
+  endsIn: string;
+  bestMonths: string;
+  photo: PhotoKey;
+  itinerary: ItineraryDay[];
+  includes: string[];
+  excludes: string[];
+  /** Optional honest note — e.g. why we skip a popular-but-harmful activity. */
+  note?: string;
+}
+
+export type SeasonKind = "cool-dry" | "hot-dry" | "wet";
+
+export interface MonthGuide {
+  month: string;
+  short: string;
+  season: SeasonKind;
+  weather: string;
+  /** Festival or event worth planning around, if any. */
+  event?: string;
+}
+
+export interface GuideSection {
+  id: string;
+  title: string;
+  points: string[];
 }
 
 export interface BusinessInfo {
   brandName: string;
   tagline: string;
   positioningCopy: string;
-  bookingUrl: string;
+  /** Short (<160 char) default meta description for search results. */
+  metaDescription: string;
   contactEmail: string;
+  phone: string;
+  baseCity: string;
   socialLinks: {
-    linkedin: string;
-    github: string;
-    portfolio: string;
+    facebook: string;
+    instagram: string;
   };
   trustLine: string;
   footerTrustLine: string;
@@ -97,24 +157,6 @@ export interface BusinessInfo {
 export interface FAQItem {
   question: string;
   answer: string;
-}
-
-export interface DiscordWebhookEmbedField {
-  name: string;
-  value: string;
-  inline?: boolean;
-}
-
-export interface DiscordWebhookEmbed {
-  title?: string;
-  color?: number;
-  fields: DiscordWebhookEmbedField[];
-  timestamp?: string;
-}
-
-export interface DiscordWebhookPayload {
-  username?: string;
-  embeds: DiscordWebhookEmbed[];
 }
 
 export interface PortfolioDisclosureCopy {

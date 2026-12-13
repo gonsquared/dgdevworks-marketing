@@ -1,6 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import clsx from "clsx";
-import { IndexRail } from "./IndexRail";
 
 export interface ContainerProps extends ComponentPropsWithoutRef<"div"> {
   children: ReactNode;
@@ -22,8 +21,8 @@ const sizeClasses: Record<SectionSize, string> = {
   /** No vertical padding: for full-bleed bands whose content defines the height. */
   none: "",
   tight: "py-12 md:py-16",
-  default: "py-20 md:py-24 lg:py-28",
-  loose: "py-28 md:py-32 lg:py-40",
+  default: "py-16 md:py-24",
+  loose: "py-20 md:py-28 lg:py-32",
 };
 
 export interface SectionProps extends ComponentPropsWithoutRef<"section"> {
@@ -37,9 +36,6 @@ export interface SectionProps extends ComponentPropsWithoutRef<"section"> {
   /** Background/content spans the full viewport width while the content itself
    * stays inset to the container width — for full-bleed bands. */
   bleed?: boolean;
-  /** Renders an IndexRail (section number + label) in a left rail at
-   * >=1280px, inline above the content below that breakpoint. */
-  rail?: { number: string; label: string };
 }
 
 /** Page-level section with editorial vertical rhythm and optional full-bleed rules/bands. */
@@ -50,7 +46,6 @@ export function Section({
   size = "default",
   rule = "none",
   bleed = false,
-  rail,
   ...rest
 }: SectionProps) {
   const ruleClasses = clsx(
@@ -58,14 +53,7 @@ export function Section({
     (rule === "bottom" || rule === "both") && "border-b border-rule"
   );
 
-  const inner = rail ? (
-    <div className="xl:grid xl:grid-cols-[8rem_1fr] xl:gap-10">
-      <IndexRail number={rail.number} label={rail.label} className="mb-6 xl:mb-0" />
-      <div className="min-w-0">{children}</div>
-    </div>
-  ) : (
-    children
-  );
+  const inner = children;
 
   if (bleed) {
     return (

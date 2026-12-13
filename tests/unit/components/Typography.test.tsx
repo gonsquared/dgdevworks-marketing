@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 
-describe("Typography scale (BROADSHEET foundation)", () => {
+describe("Typography scale", () => {
   it("exposes a heading-masthead class distinct from heading-display", () => {
     const { container } = render(
       <>
@@ -20,12 +20,13 @@ describe("Typography scale (BROADSHEET foundation)", () => {
     expect(masthead?.className).not.toBe(display?.className);
   });
 
-  it("exposes a text-voice class for the serif signature device", () => {
+  it("exposes the signboard classes used by the route board", () => {
     const { getByTestId } = render(
-      <span className="text-voice" data-testid="voice">
-        the personal clause
-      </span>
+      <div className="signboard" data-testid="board">
+        <span className="signboard-text">El Nido</span>
+      </div>
     );
-    expect(getByTestId("voice")).toHaveClass("text-voice");
+    expect(getByTestId("board")).toHaveClass("signboard");
+    expect(getByTestId("board").firstElementChild).toHaveClass("signboard-text");
   });
 });

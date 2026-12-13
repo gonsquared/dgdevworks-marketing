@@ -19,19 +19,31 @@ import AxeBuilder from "@axe-core/playwright";
  */
 const ROUTES = [
   "/",
-  "/services",
-  "/services/mvp-development",
-  "/services/marketing-sites",
-  "/services/modernization",
-  "/services/fractional",
-  "/work",
-  "/work/dg-devteam",
-  "/work/n8n-reservation-automation",
-  "/work/moments-cafe-wordpress",
-  "/work/dgdevworks-marketing",
+  "/destinations",
+  "/tours",
+  "/travel-guide",
   "/about",
-  "/pricing",
   "/contact",
+  "/credits",
+  "/destinations/el-nido",
+  "/destinations/coron",
+  "/destinations/siargao",
+  "/destinations/bohol",
+  "/destinations/cebu",
+  "/destinations/boracay",
+  "/destinations/cordillera",
+  "/destinations/vigan",
+  "/destinations/siquijor",
+  "/destinations/batanes",
+  "/tours/palawan-island-trail",
+  "/tours/siargao-salt-and-swell",
+  "/tours/bohol-hills-and-tarsiers",
+  "/tours/cebu-canyons-and-sardines",
+  "/tours/cordillera-terraces-trek",
+  "/tours/boracay-sunset-sail",
+  "/tours/siquijor-folk-and-falls",
+  "/tours/batanes-edge-of-the-north",
+  "/tours/ilocos-heritage-road",
 ];
 
 /**
@@ -78,25 +90,25 @@ test.describe("Accessibility audit — axe scan across all 16 routes (E6-F1-S3)"
 
   test("color contrast passes in both light and dark themes on the home page", async ({ page }) => {
     await page.goto("/");
-    // Dark is the default theme now — check it first.
-    const darkResults = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
-    const darkContrastViolations = darkResults.violations.filter((v) => v.id === "color-contrast");
-    expect(darkContrastViolations).toEqual([]);
-
-    await page.getByRole("button", { name: "Switch to light theme" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    // Light is the default theme — check it first.
     const lightResults = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
     const lightContrastViolations = lightResults.violations.filter((v) => v.id === "color-contrast");
     expect(lightContrastViolations).toEqual([]);
+
+    await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    const darkResults = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
+    const darkContrastViolations = darkResults.violations.filter((v) => v.id === "color-contrast");
+    expect(darkContrastViolations).toEqual([]);
   });
 
   test("keyboard navigation reaches the theme toggle and activates it without a mouse", async ({ page }) => {
     await page.goto("/");
-    const toggle = page.getByRole("button", { name: "Switch to light theme" });
+    const toggle = page.getByRole("button", { name: "Switch to dark theme" });
     await toggle.focus();
     await expect(toggle).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 });
 
@@ -115,7 +127,7 @@ test.describe("Accessibility audit — axe scan across all 16 routes (E6-F1-S3)"
 rawTest.describe("Accessibility audit — PortfolioDisclosureModal open state (E1-F4-S3, docs/design-system.md §9)", () => {
   rawTest("modal open on / has no critical/serious axe violations", async ({ page }) => {
     await page.goto("/");
-    const dialog = page.getByRole("dialog", { name: "You're looking at a portfolio project" });
+    const dialog = page.getByRole("dialog", { name: "This is a portfolio project" });
     await expect(dialog).toBeVisible();
     // Gate on the entrance transition actually finishing (opacity settled at 1)
     // rather than just mount+visible — axe can otherwise catch the dialog
@@ -136,11 +148,11 @@ rawTest.describe("Accessibility audit — PortfolioDisclosureModal open state (E
     ).toEqual([]);
   });
 
-  rawTest("modal open on a second route (/services) has no critical/serious axe violations", async ({
+  rawTest("modal open on a second route (/tours) has no critical/serious axe violations", async ({
     page,
   }) => {
-    await page.goto("/services");
-    const dialog = page.getByRole("dialog", { name: "You're looking at a portfolio project" });
+    await page.goto("/tours");
+    const dialog = page.getByRole("dialog", { name: "This is a portfolio project" });
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveCSS("opacity", "1");
 
@@ -162,7 +174,7 @@ rawTest.describe("Accessibility audit — PortfolioDisclosureModal open state (E
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const dialog = page.getByRole("dialog", { name: "You're looking at a portfolio project" });
+    const dialog = page.getByRole("dialog", { name: "This is a portfolio project" });
     await expect(dialog).toBeVisible();
 
     // Under reduced motion the component's `initial`/`animate` props omit
@@ -178,7 +190,7 @@ rawTest.describe("Accessibility audit — PortfolioDisclosureModal open state (E
     page,
   }) => {
     await page.goto("/");
-    const dialog = page.getByRole("dialog", { name: "You're looking at a portfolio project" });
+    const dialog = page.getByRole("dialog", { name: "This is a portfolio project" });
     await expect(dialog).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();

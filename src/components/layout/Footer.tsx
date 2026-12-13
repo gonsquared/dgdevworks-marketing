@@ -3,14 +3,16 @@ import { Logotype } from "./Logotype";
 import { navLinks } from "@/lib/navLinks";
 import { business } from "@/data/business";
 import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
+import { destinations } from "@/data/destinations";
 import { Container } from "@/components/ui/Section";
 
 const YEAR = new Date().getFullYear();
 
 /**
- * Global footer: brand block, Site links, Connect (external, safe-linked)
- * links, and a Trust column with the repeated "Book a call" link. Rendered
- * once in the root layout so it appears on every route.
+ * Global footer: brand block with contact details, site links, every
+ * destination guide, the privacy policy, and the photo-credits link the CC
+ * licenses require.
+ * Rendered once in the root layout so it appears on every route.
  */
 export function Footer() {
   return (
@@ -19,18 +21,24 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <Logotype />
-            <p className="text-body text-text-secondary mt-4 max-w-xs">{business.tagline}</p>
-            <a
-              href={`mailto:${business.contactEmail}`}
-              className="text-ui text-accent mt-4 inline-block hover:text-accent-hover"
-            >
-              {business.contactEmail}
-            </a>
+            <p className="text-body text-text-secondary mt-4 max-w-sm">{business.tagline}</p>
+            <address className="mt-5 flex flex-col gap-1.5 not-italic">
+              <a href={`mailto:${business.contactEmail}`} className="text-ui text-accent hover:text-accent-hover">
+                {business.contactEmail}
+              </a>
+              <span className="text-ui text-text-secondary">{business.phone}</span>
+              <span className="text-ui text-text-secondary">{business.baseCity}</span>
+            </address>
           </div>
 
           <nav aria-label="Site" className="lg:col-span-2">
-            <p className="font-mono-annotation text-text-secondary">{"// SITE"}</p>
+            <p className="text-ui text-text-primary">Explore</p>
             <ul className="mt-4 flex flex-col gap-3">
+              <li>
+                <Link href="/" className="text-ui text-text-secondary hover:text-text-primary">
+                  Home
+                </Link>
+              </li>
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="text-ui text-text-secondary hover:text-text-primary">
@@ -41,68 +49,53 @@ export function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label="Connect" className="lg:col-span-2">
-            <p className="font-mono-annotation text-text-secondary">{"// CONNECT"}</p>
-            <ul className="mt-4 flex flex-col gap-3">
-              <li>
-                <a
-                  href={business.socialLinks.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ui text-text-secondary hover:text-text-primary"
-                >
-                  LinkedIn
-                  <span className="sr-only"> (opens in new tab)</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={business.socialLinks.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ui text-text-secondary hover:text-text-primary"
-                >
-                  GitHub
-                  <span className="sr-only"> (opens in new tab)</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={business.socialLinks.portfolio}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ui text-text-secondary hover:text-text-primary"
-                >
-                  Personal portfolio ↗
-                  <span className="sr-only"> (opens in new tab)</span>
-                </a>
-              </li>
+          <nav aria-label="Destinations" className="lg:col-span-5">
+            <p className="text-ui text-text-primary">Destinations</p>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3">
+              {destinations.map((destination) => (
+                <li key={destination.slug}>
+                  <Link
+                    href={`/destinations/${destination.slug}`}
+                    className="text-ui text-text-secondary hover:text-text-primary"
+                  >
+                    {destination.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
-
-          <div className="lg:col-span-3">
-            <p className="font-mono-annotation text-text-secondary">{"// TRUST"}</p>
-            <p className="text-ui text-text-secondary mt-4">{business.footerTrustLine}</p>
-            <a
-              href={business.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ui text-accent mt-4 inline-block hover:text-accent-hover"
-            >
-              Book a call →
-              <span className="sr-only"> (opens in new tab)</span>
-            </a>
-          </div>
         </div>
 
         <div className="flex flex-col gap-3 border-t border-rule py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono-annotation text-text-secondary normal-case tracking-normal">
-            © {YEAR} DG DevWorks. All rights reserved.
+          <p className="text-small text-text-tertiary">
+            © {YEAR} {business.brandName}. A portfolio project, not a licensed tour operator.
           </p>
-          <PrivacyPolicyLink
-            openOnHash
-            className="font-mono-annotation self-start text-text-secondary normal-case tracking-normal hover:text-text-primary"
-          />
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <PrivacyPolicyLink openOnHash className="text-small text-text-secondary hover:text-text-primary">
+              Privacy
+            </PrivacyPolicyLink>
+            <Link href="/credits" className="text-small text-text-secondary hover:text-text-primary">
+              Photo credits
+            </Link>
+            <a
+              href={business.socialLinks.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-small text-text-secondary hover:text-text-primary"
+            >
+              Facebook
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+            <a
+              href={business.socialLinks.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-small text-text-secondary hover:text-text-primary"
+            >
+              Instagram
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+          </div>
         </div>
       </Container>
     </footer>

@@ -1,67 +1,78 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Section } from "@/components/ui/Section";
-import { SpecLabel } from "@/components/ui/SpecLabel";
-import { Surface } from "@/components/ui/Surface";
-import { Button } from "@/components/ui/Button";
+import { Photo } from "@/components/ui/Photo";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
-import { ContactForm } from "@/components/ContactForm";
+import { ContactForm, ContactFormFromQuery } from "@/components/ContactForm";
 import { TrustLine } from "@/components/TrustLine";
+import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
 import { JsonLd } from "@/components/JsonLd";
 import { contactFaq } from "@/data/faq";
 import { business } from "@/data/business";
-import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
 import { buildMetadata, faqPageJsonLd } from "@/lib/seo";
-import { getBookingUrl } from "@/lib/env";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Contact",
+  title: "Plan my trip",
   description:
-    "Get in touch with DG DevWorks: send a message, or book a call directly to talk about your project.",
+    "Tell Lakbay Kaagapay where and when you'd like to travel in the Philippines. You'll get a free draft itinerary and a clear quote in pesos within one working day.",
   path: "/contact",
 });
 
 export default function ContactPage() {
-  const bookingUrl = getBookingUrl();
-
   return (
     <>
       <JsonLd data={faqPageJsonLd(contactFaq)} />
 
-      <Section className="pt-14">
-        <SpecLabel>§00 · CONTACT</SpecLabel>
-        <h1 className="heading-display mt-3">Let&apos;s talk about your project</h1>
-
-        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_1fr]">
-          <div>
-            <Surface variant="panel">
-              <h2 className="heading-h3">Send a message</h2>
-              <ContactForm />
-            </Surface>
-            <TrustLine className="mt-4">{business.trustLine}</TrustLine>
-            <p className="text-ui text-text-secondary mt-2">
-              <PrivacyPolicyLink>Read the Privacy Policy</PrivacyPolicyLink>
+      <Section>
+        <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h1 className="heading-display">Plan my trip</h1>
+            <p className="text-body-lead text-text-secondary mt-5">
+              Tell us roughly where, when and who&apos;s coming. A trip planner will reply within one
+              working day with a draft itinerary and a quote in pesos. Planning is free.
             </p>
+            <div className="mt-10 rounded-2xl border border-border bg-surface p-6 md:p-8">
+              <h2 className="heading-h3 mb-6">Your trip</h2>
+              <Suspense fallback={<ContactForm />}>
+                <ContactFormFromQuery />
+              </Suspense>
+            </div>
+            <TrustLine className="mt-4">
+              {business.trustLine}{" "}
+              <PrivacyPolicyLink>Privacy policy</PrivacyPolicyLink>
+            </TrustLine>
           </div>
 
-          <div className="flex flex-col gap-8">
-            <Surface variant="panel">
-              <h2 className="heading-h3">Prefer to talk it through?</h2>
-              <p className="text-body text-text-secondary mt-3">
-                Book time directly on the calendar. No back-and-forth over email.
-              </p>
-              <Button href={bookingUrl} external variant="solid" size="lg" className="mt-5">
-                Book a call
-              </Button>
-              <p className="text-ui text-text-secondary mt-4">
-                Bookings run through Cal.com, which shares your name, email, and notes with me to set up the call.
-                See the <PrivacyPolicyLink />.
-              </p>
-            </Surface>
+          <div className="flex flex-col gap-10 lg:col-span-4 lg:col-start-9">
+            <div className="aspect-[4/3] overflow-hidden rounded-2xl">
+              <Photo name="siquijor" sizes="(min-width: 1024px) 33vw, 100vw" />
+            </div>
 
             <div>
-              <SpecLabel>FAQ</SpecLabel>
-              <h2 className="heading-h3 mt-3">Common questions</h2>
-              <FAQAccordion items={contactFaq} className="mt-6" />
+              <h2 className="heading-h3">Rather talk to someone?</h2>
+              <dl className="mt-4 flex flex-col gap-3">
+                <div>
+                  <dt className="text-small text-text-tertiary">Email</dt>
+                  <dd>
+                    <a href={`mailto:${business.contactEmail}`} className="text-ui text-accent hover:text-accent-hover">
+                      {business.contactEmail}
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-small text-text-tertiary">Phone, Viber and WhatsApp</dt>
+                  <dd className="text-ui">{business.phone}</dd>
+                </div>
+                <div>
+                  <dt className="text-small text-text-tertiary">Office hours</dt>
+                  <dd className="text-ui">Monday to Saturday, 8 a.m. to 6 p.m. Philippine time</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div>
+              <h2 className="heading-h3">Before you ask</h2>
+              <FAQAccordion items={contactFaq} className="mt-5" />
             </div>
           </div>
         </div>

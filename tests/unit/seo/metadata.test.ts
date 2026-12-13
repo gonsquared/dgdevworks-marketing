@@ -1,20 +1,20 @@
 import { describe, it, expect } from "vitest";
 import { buildMetadata } from "@/lib/seo";
-import { services } from "@/data/services";
-import { caseStudies } from "@/data/caseStudies";
+import { destinations } from "@/data/destinations";
+import { tours, formatPeso } from "@/data/tours";
 
-// The full static route inventory: 6 static pages, 4 services, and 4 case studies.
 const STATIC_PAGES = [
   { title: "Home", description: "Home page description", path: "" },
-  { title: "Services", description: "Services index description", path: "/services" },
-  { title: "Work", description: "Work index description", path: "/work" },
-  { title: "About", description: "About page description", path: "/about" },
-  { title: "Pricing", description: "Pricing page description", path: "/pricing" },
-  { title: "Contact", description: "Contact page description", path: "/contact" },
+  { title: "Destinations", description: "Destinations description", path: "/destinations" },
+  { title: "Tours", description: "Tours description", path: "/tours" },
+  { title: "Travel guide", description: "Guide description", path: "/travel-guide" },
+  { title: "About", description: "About description", path: "/about" },
+  { title: "Plan my trip", description: "Contact description", path: "/contact" },
+  { title: "Photo credits", description: "Credits description", path: "/credits" },
 ];
 
-describe("src/lib/seo.ts buildMetadata (E4-F1-S1 generateMetadata per route)", () => {
-  it("produces a canonical URL built from NEXT_PUBLIC_SITE_URL for every route", () => {
+describe("src/lib/seo.ts buildMetadata", () => {
+  it("produces an absolute canonical URL for every route", () => {
     for (const page of STATIC_PAGES) {
       const meta = buildMetadata(page);
       expect(meta.alternates?.canonical).toMatch(/^https?:\/\//);
@@ -22,49 +22,35 @@ describe("src/lib/seo.ts buildMetadata (E4-F1-S1 generateMetadata per route)", (
     }
   });
 
-  it("root path gets a distinct title format (absolute, no double brand suffix)", () => {
-    const meta = buildMetadata(STATIC_PAGES[0]);
-    const title = meta.title as { absolute: string };
-    expect(title.absolute).toContain("DG DevWorks");
+  it("appends the brand once via an absolute title", () => {
+    const title = buildMetadata(STATIC_PAGES[0]).title as { absolute: string };
+    expect(title.absolute).toBe("Home | Lakbay Kaagapay");
   });
 
-  it("every static + dynamic route title/description combination is unique across all 14 pages", () => {
-    const allRouteMeta = [
+  it("every static and dynamic route has a unique title and description", () => {
+    const all = [
       ...STATIC_PAGES,
-      ...services.map((s) => ({ title: s.title, description: s.summary, path: `/services/${s.slug}` })),
-      ...caseStudies.map((cs) => ({ title: cs.title, description: cs.challenge, path: `/work/${cs.slug}` })),
+      ...destinations.map((d) => ({
+        title: `${d.name} travel guide`,
+        description: `${d.tagline} When to go, how to get there, fees and what not to miss in ${d.name}.`,
+        path: `/destinations/${d.slug}`,
+      })),
+      ...tours.map((t) => ({
+        title: `${t.title}: ${t.days}-day tour`,
+        description: `${t.summary} From ${formatPeso(t.priceFromPhp)} per person.`,
+        path: `/tours/${t.slug}`,
+      })),
     ];
-
-    expect(allRouteMeta).toHaveLength(14);
-
-    const titles = allRouteMeta.map((p) => buildMetadata(p).title as { absolute: string }).map((t) => t.absolute);
-    const descriptions = allRouteMeta.map((p) => buildMetadata(p).description);
-
-    expect(new Set(titles).size, "duplicate <title> found across routes").toBe(titles.length);
-    expect(new Set(descriptions).size, "duplicate meta description found across routes").toBe(
-      descriptions.length
-    );
+    const titles = all.map((p) => (buildMetadata(p).title as { absolute: string }).absolute);
+    const descriptions = all.map((p) => buildMetadata(p).description);
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
   });
 
-  it("dynamic service/case-study routes derive metadata from data-layer content, not a generic fallback", () => {
-    for (const service of services) {
-      const meta = buildMetadata({ title: service.title, description: service.summary, path: `/services/${service.slug}` });
-      const title = meta.title as { absolute: string };
-      expect(title.absolute).toContain(service.title);
-      expect(meta.description).toBe(service.summary);
-    }
-    for (const cs of caseStudies) {
-      const meta = buildMetadata({ title: cs.title, description: cs.challenge, path: `/work/${cs.slug}` });
-      const title = meta.title as { absolute: string };
-      expect(title.absolute).toContain(cs.title);
-      expect(meta.description).toBe(cs.challenge);
-    }
-  });
-
-  it("includes matching Open Graph and Twitter card metadata for social preview correctness", () => {
-    const meta = buildMetadata(STATIC_PAGES[1]);
-    expect(meta.openGraph?.title).toBeDefined();
-    expect(meta.openGraph?.url).toContain("/services");
+  it("includes Open Graph (en_PH) and Twitter card metadata", () => {
+    const meta = buildMetadata(STATIC_PAGES[2]);
+    expect(meta.openGraph?.url).toContain("/tours");
+    expect((meta.openGraph as Record<string, unknown>).locale).toBe("en_PH");
     expect((meta.twitter as Record<string, unknown> | undefined)?.card).toBe("summary_large_image");
   });
 });

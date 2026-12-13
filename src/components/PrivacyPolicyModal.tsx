@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { SpecLabel } from "@/components/ui/SpecLabel";
 import { business } from "@/data/business";
 import { PRIVACY_HASH, PRIVACY_LAST_UPDATED, formatPrivacyDate, getPrivacySections } from "@/data/privacy";
 import { getGaId } from "@/lib/env";
@@ -114,7 +113,7 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
             aria-modal="true"
             aria-labelledby={headingId}
             onClick={(event) => event.stopPropagation()}
-            className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-surface"
+            className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface"
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 8 }}
@@ -122,11 +121,10 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
           >
             <div className="flex items-start justify-between gap-4 border-b border-rule px-6 py-5 sm:px-8">
               <div>
-                <SpecLabel>PRIVACY</SpecLabel>
-                <h2 id={headingId} className="heading-h3 text-text-primary mt-2">
+                <h2 id={headingId} className="heading-h3 text-text-primary">
                   Privacy Policy
                 </h2>
-                <p className="font-mono-annotation text-text-secondary mt-2 normal-case tracking-normal">
+                <p className="text-small text-text-tertiary mt-2">
                   Last updated: <time dateTime={PRIVACY_LAST_UPDATED}>{formatPrivacyDate()}</time>
                 </p>
               </div>
@@ -135,7 +133,7 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close privacy policy"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-text-primary"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-text-primary"
               >
                 <span aria-hidden="true" className="text-lg leading-none">
                   ×
@@ -147,8 +145,8 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
             <div tabIndex={0} className="overflow-y-auto px-6 py-6 sm:px-8" aria-label="Privacy policy content">
               <p className="text-body text-text-secondary">
                 This policy explains what personal information {business.brandName} collects through this website,
-                why, who it&apos;s shared with, and the choices you have. The short version: anything you send is
-                used only to reply to you.
+                why, who it&apos;s shared with, and the choices you have. The short version: the enquiry form is a
+                demo and sends nothing, and we don&apos;t set cookies.
               </p>
 
               <div className="mt-8 flex flex-col gap-8">
@@ -199,7 +197,7 @@ export interface PrivacyPolicyLinkProps {
   className?: string;
   /**
    * Also open when the URL hash is #privacy, so the policy stays linkable
-   * (e.g. dgdevworks.com/#privacy). Enable on exactly one sitewide instance
+   * (e.g. lakbaykaagapay.ph/#privacy). Enable on exactly one sitewide instance
    * (the footer) so the hash never opens two dialogs.
    */
   openOnHash?: boolean;

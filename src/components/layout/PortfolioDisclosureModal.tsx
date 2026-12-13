@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
-import { SpecLabel } from "@/components/ui/SpecLabel";
 import { portfolioDisclosureCopy as copy } from "@/data/portfolioDisclosure";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-const DISMISSED_KEY = "dgdevworks-portfolio-disclosure-dismissed";
+export const DISMISSED_KEY = "lakbay-portfolio-disclosure-dismissed";
 const OPEN_DELAY_MS = 300;
 
 /** Fails open (treats as not-yet-dismissed) if sessionStorage throws, e.g. private-mode restrictions. */
@@ -155,7 +154,7 @@ export function PortfolioDisclosureModal() {
             aria-labelledby="portfolio-disclosure-heading"
             aria-describedby="portfolio-disclosure-body"
             onClick={(event) => event.stopPropagation()}
-            className="card-bracket relative w-full max-w-[440px] rounded-lg border border-border bg-surface p-8"
+            className="relative w-full max-w-[460px] rounded-2xl border border-border bg-surface p-8"
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 8 }}
@@ -173,7 +172,7 @@ export function PortfolioDisclosureModal() {
               </span>
             </button>
 
-            <SpecLabel>{copy.eyebrow}</SpecLabel>
+            <p className="text-ui text-accent">{copy.eyebrow}</p>
             <h2 id="portfolio-disclosure-heading" className="heading-h3 text-text-primary mt-3">
               {copy.heading}
             </h2>

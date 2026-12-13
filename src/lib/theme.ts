@@ -1,6 +1,6 @@
 export type Theme = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "dgdevworks-theme";
+export const THEME_STORAGE_KEY = "lakbay-theme";
 
 /**
  * Blocking inline script source, injected via a plain <script> tag in the
@@ -13,10 +13,10 @@ export const themeInitScript = `
 (function () {
   try {
     var stored = localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
-    var theme = stored === "light" ? "light" : "dark";
+    var theme = stored === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
   } catch (e) {
-    document.documentElement.setAttribute("data-theme", "dark");
+    document.documentElement.setAttribute("data-theme", "light");
   }
 })();
 `;
@@ -37,9 +37,9 @@ export function applyTheme(theme: Theme): void {
 
 export function readStoredTheme(): Theme {
   try {
-    return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+    return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 
@@ -48,7 +48,7 @@ export function readStoredTheme(): Theme {
  * the classic useState+useEffect+"mounted" flag dance (and its associated
  * setState-in-effect lint warnings) while still giving each theme-dependent
  * component a hydration-safe way to read the real (client-only) theme
- * value: React renders the deterministic server snapshot ("dark") through
+ * value: React renders the deterministic server snapshot ("light") through
  * hydration, then swaps to the real client snapshot in a single follow-up
  * render — the same hydration-mismatch protection a manual `mounted` guard
  * provides, via the framework-native primitive built for this exact case.
@@ -67,5 +67,5 @@ export function getThemeSnapshot(): Theme {
 }
 
 export function getServerThemeSnapshot(): Theme {
-  return "dark";
+  return "light";
 }

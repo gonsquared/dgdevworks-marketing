@@ -6,7 +6,7 @@ export type ButtonVariant = "solid" | "outline" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const baseClasses =
-  "inline-flex items-center justify-center gap-2 rounded-[3px] text-ui font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 rounded-full text-ui transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:pointer-events-none";
 
 const variantClasses: Record<ButtonVariant, string> = {
   solid: "bg-accent text-accent-on-fill hover:bg-accent-hover",
@@ -16,9 +16,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-9 px-3.5 text-sm",
+  sm: "h-9 px-4 text-sm",
   md: "h-11 px-5",
-  lg: "h-12 px-7 text-base",
+  lg: "h-13 px-7 text-base",
 };
 
 interface CommonProps {
@@ -57,9 +57,9 @@ function omitOwnProps<T extends object>(props: T): Omit<T, (typeof OWN_PROP_KEYS
  * next/link (internal) or plain <a> (external, with safe rel/target).
  *
  * Usage:
- *   <Button variant="solid" size="lg" href="/contact">Send a message</Button>
- *   <Button variant="outline" href={bookingUrl} external>Book a call</Button>
- *   <Button variant="outline" href="mailto:me@example.com">Email me</Button>
+ *   <Button variant="solid" size="lg" href="/contact">Plan my trip</Button>
+ *   <Button variant="outline" href="/tours">Browse tours</Button>
+ *   <Button variant="outline" href="mailto:hello@example.com">Email us</Button>
  *   <Button variant="ghost" onClick={...}>Cancel</Button>
  */
 export function Button(props: ButtonProps) {

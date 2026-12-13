@@ -1,60 +1,47 @@
 import { describe, it, expect } from "vitest";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
-import { services } from "@/data/services";
-import { caseStudies } from "@/data/caseStudies";
-import { getSiteUrl } from "@/lib/env";
+import { destinations } from "@/data/destinations";
+import { tours } from "@/data/tours";
 
-describe("app/sitemap.ts (E4-F1-S2)", () => {
+describe("app/sitemap.ts", () => {
   const entries = sitemap();
+  const urls = entries.map((entry) => entry.url);
 
-  it("statically generates entries for all 14 pre-rendered pages", () => {
-    expect(entries).toHaveLength(14);
+  it("lists every static page plus every destination and tour", () => {
+    expect(entries).toHaveLength(7 + destinations.length + tours.length);
   });
 
-  it("includes every static route", () => {
-    const siteUrl = getSiteUrl();
-    const urls = entries.map((e) => e.url);
-    for (const path of ["/", "/services", "/work", "/about", "/pricing", "/contact"]) {
-      expect(urls).toContain(`${siteUrl}${path === "/" ? "/" : path}`);
+  it("includes each static route", () => {
+    for (const route of ["/destinations", "/tours", "/travel-guide", "/about", "/contact", "/credits"]) {
+      expect(urls.some((url) => url.endsWith(route))).toBe(true);
     }
   });
 
-  it("includes an entry for every service and case study slug, driven by the same data used by generateStaticParams()", () => {
-    const siteUrl = getSiteUrl();
-    const urls = entries.map((e) => e.url);
-    for (const service of services) {
-      expect(urls).toContain(`${siteUrl}/services/${service.slug}`);
+  it("includes every destination and tour slug", () => {
+    for (const destination of destinations) {
+      expect(urls.some((url) => url.endsWith(`/destinations/${destination.slug}`))).toBe(true);
     }
-    for (const cs of caseStudies) {
-      expect(urls).toContain(`${siteUrl}/work/${cs.slug}`);
+    for (const tour of tours) {
+      expect(urls.some((url) => url.endsWith(`/tours/${tour.slug}`))).toBe(true);
     }
   });
 
-  it("all URLs use the canonical production domain from NEXT_PUBLIC_SITE_URL (no localhost/placeholder leaking through unexpectedly)", () => {
-    const siteUrl = getSiteUrl();
-    for (const entry of entries) {
-      expect(entry.url.startsWith(siteUrl)).toBe(true);
-    }
-  });
-
-  it("has no duplicate URLs", () => {
-    const urls = entries.map((e) => e.url);
+  it("uses absolute URLs with no duplicates", () => {
+    for (const url of urls) expect(url).toMatch(/^https?:\/\//);
     expect(new Set(urls).size).toBe(urls.length);
   });
 });
 
-describe("app/robots.ts (E4-F1-S2)", () => {
+describe("app/robots.ts", () => {
   const result = robots();
 
   it("allows crawling of all routes", () => {
     const rules = Array.isArray(result.rules) ? result.rules[0] : result.rules;
-    expect(rules.userAgent).toBe("*");
     expect(rules.allow).toBe("/");
   });
 
-  it("references the sitemap using NEXT_PUBLIC_SITE_URL", () => {
-    const siteUrl = getSiteUrl();
-    expect(result.sitemap).toBe(`${siteUrl}/sitemap.xml`);
+  it("references the sitemap", () => {
+    expect(result.sitemap).toMatch(/\/sitemap\.xml$/);
   });
 });

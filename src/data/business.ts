@@ -1,36 +1,26 @@
-import { getBookingUrl } from "@/lib/env";
 import type { BusinessInfo } from "./types";
 
 /**
  * Brand, positioning, and contact facts — single source of truth consumed by
- * Nav, Footer, Home, About, and the sitewide Person/ProfessionalService
- * JSON-LD (see src/lib/seo.ts).
+ * Nav, Footer, Home, About, Contact, and the sitewide TravelAgency JSON-LD
+ * (see src/lib/seo.ts).
  */
 export const business: BusinessInfo = {
-  brandName: "DG DevWorks",
-  tagline: "AI and software engineering, built with enterprise discipline.",
+  brandName: "Lakbay Kaagapay",
+  tagline: "Travel the Philippines with someone beside you.",
   positioningCopy:
-    "DG DevWorks is a one-person engineering practice led by Daryll, a senior software engineer with 10+ years of experience across AI engineering, full-stack web applications, API platforms, and legacy modernization. No subcontracting, no account-manager layer, and no junior developer learning on your codebase. The same production discipline used for regulated banks and global hardware brands applies whether you're building a first product, securing and scaling an existing one, modernizing a legacy system, or connecting tools that were never meant to talk to each other.",
-  bookingUrl: getBookingUrl(),
-  contactEmail: "daryll@dgdevworks.com",
+    "Lakbay Kaagapay plans small-group and private tours across the Philippines: Palawan's lagoons, Siargao's surf, Bohol's hills, the Cordillera's rice terraces and the far north of Batanes. Every itinerary is built around local guides, honest prices in pesos with the fees spelled out, and the kind of timing that gets you to the lagoon before the crowds do.",
+  metaDescription:
+    "Small-group and private Philippine tours with local guides: Palawan, Siargao, Bohol, the Cordillera and Batanes. Honest prices in pesos, every fee included.",
+  contactEmail: "hello@lakbaykaagapay.ph",
+  phone: "+63 917 000 0000",
+  baseCity: "Cebu City, Philippines",
   socialLinks: {
-    linkedin: "https://linkedin.com/in/gonsquared",
-    github: "https://github.com/gonsquared",
-    portfolio: "https://www.dgdevworks.com",
+    facebook: "https://www.facebook.com/",
+    instagram: "https://www.instagram.com/",
   },
-  // Previously "...No spam, no third parties." That was inaccurate: submissions
-  // are delivered via Discord and the site is hosted on Vercel (both service
-  // providers). The full list lives in src/data/privacy.ts → /privacy.
-  trustLine:
-    "Your info is only used to respond to your inquiry. No spam, no mailing list, no data resale.",
-  footerTrustLine:
-    "One software engineer, start to finish. No subcontracting, no hand-offs.",
+  trustLine: "This demo form doesn't send or store anything you type.",
+  footerTrustLine: "Prices in pesos, fees spelled out, local guides on every tour.",
 };
-
-/**
- * "Email me" link: opens the visitor's own email app, addressed to
- * business.contactEmail with a starter subject line.
- */
-export const emailMeHref = `mailto:${business.contactEmail}?subject=${encodeURIComponent("Project inquiry")}`;
 
 export default business;

@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { PortfolioDisclosureModal } from "@/components/layout/PortfolioDisclosureModal";
 import { portfolioDisclosureCopy as copy } from "@/data/portfolioDisclosure";
 
-const DISMISSED_KEY = "dgdevworks-portfolio-disclosure-dismissed";
+const DISMISSED_KEY = "lakbay-portfolio-disclosure-dismissed";
 
 /** Approximates the real root layout's three inertable landmarks. */
 function renderWithLayoutSiblings() {

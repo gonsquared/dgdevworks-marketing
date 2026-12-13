@@ -9,14 +9,12 @@ import { ThemeToggle } from "./ThemeToggle";
 import { MobileNavPanel } from "./MobileNavPanel";
 import { Button } from "@/components/ui/Button";
 import { navLinks } from "@/lib/navLinks";
-import { getBookingUrl } from "@/lib/env";
 
 /**
- * Sticky global nav: Logotype, desktop link list with a decorative
- * mono index number + animated accent underline, ThemeToggle, persistent
- * "Book a call" button, and a mobile hamburger that opens the full-height
- * MobileNavPanel dialog. Rendered once in the root layout so it appears on
- * every route.
+ * Sticky global nav: Logotype, desktop link list with an accent underline,
+ * ThemeToggle, persistent "Plan my trip" button, and a mobile hamburger
+ * that opens the full-height MobileNavPanel dialog. Rendered once in the
+ * root layout so it appears on every route.
  */
 export function Nav() {
   const pathname = usePathname();
@@ -28,7 +26,6 @@ export function Nav() {
   // calling setState synchronously inside an effect.
   const [lastPathname, setLastPathname] = useState(pathname);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
-  const bookingUrl = getBookingUrl();
 
   if (pathname !== lastPathname) {
     setLastPathname(pathname);
@@ -44,9 +41,9 @@ export function Nav() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-rule bg-bg relative">
-      {/* Full-bleed accent rule that draws in on scroll — replaces the old
-          border-color swap. transform-only animation, no layout cost. */}
+    <header className="sticky top-0 z-40 h-16 border-b border-rule bg-bg/95 backdrop-blur">
+      {/* Full-bleed accent rule that draws in on scroll. Transform-only
+          animation, no layout cost. */}
       <div
         aria-hidden="true"
         className={clsx(
@@ -56,7 +53,7 @@ export function Nav() {
       />
 
       {/* id targeted by MobileNavPanel to inert the header's own interactive
-          content (logo link, book-a-call button, hamburger) while the
+          content (logo link, plan-my-trip button, hamburger) while the
           mobile dialog is open — the panel itself lives in a sibling node
           below, outside this subtree, so inerting this div never inerts
           the dialog. */}
@@ -69,7 +66,7 @@ export function Nav() {
         <nav aria-label="Primary" className="hidden md:block">
           <ul className="flex items-center gap-7">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href;
+              const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
                 <li key={link.href}>
                   <Link
@@ -97,9 +94,12 @@ export function Nav() {
 
         <div className="flex items-center gap-3">
           <ThemeToggle className="hidden md:inline-flex" />
-          <Button href={bookingUrl} external size="sm">
-            Book a call
-          </Button>
+          {/* Wrapper owns visibility: Button's own inline-flex would override `hidden`. */}
+          <span className="hidden sm:inline-flex">
+            <Button href="/contact" size="sm">
+              Plan my trip
+            </Button>
+          </span>
           <button
             ref={hamburgerRef}
             type="button"
@@ -107,7 +107,7 @@ export function Nav() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-panel"
             onClick={() => setMobileOpen(true)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[3px] border border-border text-text-primary md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border text-text-primary md:hidden"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="none">
               <path d="M2.5 6h15M2.5 14h15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

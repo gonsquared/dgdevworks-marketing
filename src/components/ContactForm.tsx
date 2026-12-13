@@ -1,18 +1,15 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import { Button } from "@/components/ui/Button";
-import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
-import { submitContactForm, type ContactFormFailureReason } from "@/lib/discord";
-import { privacyNotice } from "@/data/privacy";
-import { emailMeHref } from "@/data/business";
-
-type Status = "idle" | "loading" | "success" | "error";
+import { tours } from "@/data/tours";
 
 interface FormErrors {
   name?: string;
   email?: string;
+  when?: string;
   message?: string;
 }
 
@@ -20,21 +17,13 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 200;
 const MAX_MESSAGE_LENGTH = 3000;
+const MAX_WHEN_LENGTH = 100;
+const EMPTY_VALUES = { name: "", email: "", message: "", trip: "", when: "", travellers: "" };
+const TRAVELLER_COUNTS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"];
+const SUCCESS_MESSAGE =
+  "Salamat! Your enquiry looks good. This is a portfolio demo, so nothing was sent, but on a live site it would be on its way to a trip planner.";
 
-function friendlyErrorMessage(reason: ContactFormFailureReason) {
-  switch (reason) {
-    case "placeholder":
-      return "Something went wrong sending your message. Try again, or book a call directly.";
-    case "rate-limited":
-      return "This form is receiving a lot of messages right now. Please try again in a few minutes, or book a call directly.";
-    case "invalid":
-    case "network":
-    default:
-      return "Something went wrong sending your message. Try again, or book a call directly.";
-  }
-}
-
-function validate(values: { name: string; email: string; message: string }): FormErrors {
+function validate(values: typeof EMPTY_VALUES): FormErrors {
   const errors: FormErrors = {};
 
   const name = values.name.trim();
@@ -51,9 +40,13 @@ function validate(values: { name: string; email: string; message: string }): For
     errors.email = "Please enter a valid email address.";
   }
 
+  if (values.when.trim().length > MAX_WHEN_LENGTH) {
+    errors.when = "Keep this short, e.g. \"late March, 7 nights\". Add details in your message.";
+  }
+
   const message = values.message.trim();
   if (!message) {
-    errors.message = "Please enter a message.";
+    errors.message = "Tell us a little about the trip you have in mind.";
   } else if (message.length > MAX_MESSAGE_LENGTH) {
     errors.message = "Message is too long. Please keep it under 3000 characters.";
   }
@@ -62,63 +55,28 @@ function validate(values: { name: string; email: string; message: string }): For
 }
 
 /**
- * Contact form: client-side validation, loading/success/error states,
- * hidden honeypot field (spam deterrent per docs/api-contract.md security
- * note), and a client-side-only POST to the Discord webhook (no backend).
+ * Contact form: client-side validation and an accessible success state.
+ * This is a portfolio build, so a valid enquiry is never sent anywhere; the
+ * form confirms it locally and resets.
  */
-export function ContactForm() {
+export function ContactForm({ initialTrip = "" }: { initialTrip?: string }) {
   const formId = useId();
-  const [values, setValues] = useState({ name: "", email: "", message: "" });
-  const [honeypot, setHoneypot] = useState("");
+  const [values, setValues] = useState({ ...EMPTY_VALUES, trip: initialTrip });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [status, setStatus] = useState<Status>("idle");
-  const [statusMessage, setStatusMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    // Honeypot tripped — drop the submission without alerting the bot (still
-    // shows the normal success state to the user), but log a dev-visible
-    // warning: hidden fields with common names like "company" are a known
-    // false-positive source from browser/password-manager autofill, and on
-    // a static site with no backend fallback a dropped-but-legitimate lead
-    // is otherwise unrecoverable and invisible.
-    if (honeypot.trim().length > 0) {
-      if (process.env.NODE_ENV !== "production") {
-        console.warn(
-          "[DG DevWorks] Contact form honeypot field was non-empty — submission was dropped as " +
-            "suspected spam. If this was a false positive (e.g. browser/password-manager autofill), " +
-            "the message was NOT sent."
-        );
-      }
-      setStatus("success");
-      setStatusMessage("Thanks, your message has been sent. I'll get back to you within 1 to 2 business days.");
-      return;
-    }
 
     const nextErrors = validate(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
+      setSubmitted(false);
       return;
     }
 
-    setStatus("loading");
-    setStatusMessage("");
-
-    const result = await submitContactForm({
-      name: values.name.trim(),
-      email: values.email.trim(),
-      message: values.message.trim(),
-    });
-
-    if (result.ok) {
-      setStatus("success");
-      setStatusMessage("Thanks, your message has been sent. I'll get back to you within 1 to 2 business days.");
-      setValues({ name: "", email: "", message: "" });
-    } else {
-      setStatus("error");
-      setStatusMessage(friendlyErrorMessage(result.reason));
-    }
+    setSubmitted(true);
+    setValues(EMPTY_VALUES);
   }
 
   return (
@@ -138,7 +96,7 @@ export function ContactForm() {
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? `${formId}-name-error` : undefined}
           className={clsx(
-            "mt-1.5 w-full rounded-md border bg-surface px-3.5 py-2.5 text-body text-text-primary",
+            "mt-1.5 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-body text-text-primary",
             errors.name ? "border-error" : "border-border"
           )}
         />
@@ -164,7 +122,7 @@ export function ContactForm() {
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? `${formId}-email-error` : undefined}
           className={clsx(
-            "mt-1.5 w-full rounded-md border bg-surface px-3.5 py-2.5 text-body text-text-primary",
+            "mt-1.5 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-body text-text-primary",
             errors.email ? "border-error" : "border-border"
           )}
         />
@@ -176,8 +134,76 @@ export function ContactForm() {
       </div>
 
       <div>
+        <label htmlFor={`${formId}-trip`} className="text-ui text-text-primary">
+          Which trip interests you? <span className="font-normal text-text-tertiary">(optional)</span>
+        </label>
+        <select
+          id={`${formId}-trip`}
+          name="trip"
+          value={values.trip}
+          onChange={(e) => setValues((v) => ({ ...v, trip: e.target.value }))}
+          className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-body text-text-primary"
+        >
+          <option value="">Not sure yet</option>
+          {tours.map((tour) => (
+            <option key={tour.slug} value={tour.title}>
+              {tour.title}
+            </option>
+          ))}
+          <option value="Custom trip">A custom trip</option>
+        </select>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor={`${formId}-when`} className="text-ui text-text-primary">
+            When? <span className="font-normal text-text-tertiary">(optional)</span>
+          </label>
+          <input
+            id={`${formId}-when`}
+            name="when"
+            type="text"
+            placeholder="e.g. late March, 7 nights"
+            maxLength={MAX_WHEN_LENGTH}
+            value={values.when}
+            onChange={(e) => setValues((v) => ({ ...v, when: e.target.value }))}
+            aria-invalid={Boolean(errors.when)}
+            aria-describedby={errors.when ? `${formId}-when-error` : undefined}
+            className={clsx(
+              "mt-1.5 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-body text-text-primary placeholder:text-text-tertiary",
+              errors.when ? "border-error" : "border-border"
+            )}
+          />
+          {errors.when && (
+            <p id={`${formId}-when-error`} className="text-ui text-error mt-1.5">
+              {errors.when}
+            </p>
+          )}
+        </div>
+        <div>
+          <label htmlFor={`${formId}-travellers`} className="text-ui text-text-primary">
+            Travellers <span className="font-normal text-text-tertiary">(optional)</span>
+          </label>
+          <select
+            id={`${formId}-travellers`}
+            name="travellers"
+            value={values.travellers}
+            onChange={(e) => setValues((v) => ({ ...v, travellers: e.target.value }))}
+            className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-body text-text-primary"
+          >
+            <option value="">Choose</option>
+            {TRAVELLER_COUNTS.map((count) => (
+              <option key={count} value={count}>
+                {count}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div>
         <label htmlFor={`${formId}-message`} className="text-ui text-text-primary">
-          Message
+          Tell us about the trip
         </label>
         <textarea
           id={`${formId}-message`}
@@ -189,7 +215,7 @@ export function ContactForm() {
           aria-invalid={Boolean(errors.message)}
           aria-describedby={errors.message ? `${formId}-message-error` : undefined}
           className={clsx(
-            "mt-1.5 w-full rounded-md border bg-surface px-3.5 py-2.5 text-body text-text-primary",
+            "mt-1.5 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-body text-text-primary",
             errors.message ? "border-error" : "border-border"
           )}
         />
@@ -200,45 +226,24 @@ export function ContactForm() {
         )}
       </div>
 
-      {/* Honeypot — hidden from sighted users and not reachable by keyboard tab order;
-          a filled value indicates a bot. Not a real field, so no visible label is needed. */}
-      <div aria-hidden="true" className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
-        <label htmlFor={`${formId}-company`}>Company</label>
-        <input
-          id={`${formId}-company`}
-          name="company"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          value={honeypot}
-          onChange={(e) => setHoneypot(e.target.value)}
-        />
-      </div>
-
-      {/* Just-in-time privacy notice (GDPR Art. 13 / RA 10173 transparency):
-          shown before submission and linked to the full policy. No consent
-          checkbox — the legal basis for replying to an inquiry is legitimate
-          interest / pre-contract steps, not consent. */}
-      <p className="text-ui text-text-secondary">
-        {privacyNotice.formNotice} See the <PrivacyPolicyLink /> for details.
-      </p>
-
-      <Button type="submit" variant="solid" size="lg" disabled={status === "loading"}>
-        {status === "loading" ? "Sending…" : "Send message"}
+      <Button type="submit" variant="solid" size="lg">
+        Send my enquiry
       </Button>
 
       <div id={`${formId}-status`} role="status" aria-live="polite">
-        {status === "success" && <p className="text-ui text-success">{statusMessage}</p>}
-        {status === "error" && <p className="text-ui text-error">{statusMessage}</p>}
-      </div>
-
-      {/* Alternative to the form: opens the visitor's own email app, addressed to me. */}
-      <div className="flex flex-col gap-3 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-ui text-text-secondary">Prefer your own email app?</p>
-        <Button href={emailMeHref} variant="outline" size="md">
-          Email me
-        </Button>
+        {submitted && <p className="text-ui text-success">{SUCCESS_MESSAGE}</p>}
       </div>
     </form>
   );
+}
+
+/**
+ * ContactForm with the trip preselected from `?trip=<tour slug>`, which tour
+ * pages link to. Reads the query string, so render it inside <Suspense>
+ * (the static export prerenders the fallback).
+ */
+export function ContactFormFromQuery() {
+  const slug = useSearchParams().get("trip");
+  const initialTrip = tours.find((tour) => tour.slug === slug)?.title ?? "";
+  return <ContactForm key={initialTrip} initialTrip={initialTrip} />;
 }

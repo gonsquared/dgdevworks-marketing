@@ -1,64 +1,68 @@
 @import "tailwindcss";
 
 /*
- * DG DevWorks design tokens — "Spec Sheet / Blueprint" aesthetic, Shiny
- * Metagross palette. Source: docs/design-system.md (E1-F2-S1), recolored
- * per docs/superpowers/plans/2026-08-19-shiny-metagross-theme-reskin.md.
- * Structural language (hairline rules, mono annotation labels, corner-
- * bracket registration marks) is unchanged — only bg/surface/border and the
- * accent/error hues moved to a violet-orchid family (shiny body plating),
- * with the red-orange error token standing in for the red eye. Dark is the
- * default theme; light is opt-in via `data-theme="light"` on <html> (see
- * src/app/layout.tsx and src/lib/theme.ts).
+ * Lakbay Kaagapay design tokens.
  *
- * Pattern: raw values live on :root / [data-theme="dark"], then an
- * `@theme inline` block re-exposes them as Tailwind utilities (bg-bg,
- * text-text-primary, border-border, ...) that stay reactive to the
- * data-theme attribute at runtime instead of being inlined at build time.
+ * Palette is taken from the islands themselves: Shell White (cool coral
+ * sand, deliberately not cream), Deep Sulu (night water) for ink, Lagoon
+ * green-teal for links and actions, and the two jeepney signboard colours,
+ * Jeepney Yellow and Banig Red, reserved for the route signboard, the
+ * site's one loud element.
+ *
+ * Light is the default theme; dark is opt-in via `data-theme="dark"` on
+ * <html> (see src/app/layout.tsx and src/lib/theme.ts). Raw values live on
+ * :root / [data-theme], then `@theme inline` re-exposes them as Tailwind
+ * utilities (bg-bg, text-text-primary, ...) that stay reactive at runtime.
  */
 
 :root,
 [data-theme="light"] {
-  --color-bg: #f5f3fa;
+  --color-bg: #f3f7f6;
   --color-surface: #ffffff;
-  --color-surface-sunken: #eeeaf5;
-  --color-text-primary: #16191d;
-  --color-text-secondary: #5c6470;
-  --color-text-tertiary: #8a9099;
-  --color-border: #e0dbee;
-  --color-border-strong: #c7bcd9;
-  --color-accent: #524293;
-  --color-accent-hover: #3d3070;
-  --color-accent-bright: #7d68c9;
-  --color-accent-soft: #ece7f7;
+  --color-surface-sunken: #e4eeec;
+  --color-text-primary: #0a2e36;
+  --color-text-secondary: #3f5d63;
+  --color-text-tertiary: #4f6a6e;
+  --color-border: #d3e1df;
+  --color-border-strong: #a9c1be;
+  --color-accent: #0b6f6c;
+  --color-accent-hover: #075654;
+  --color-accent-bright: #19a39d;
+  --color-accent-soft: #d7efec;
   --color-accent-on-fill: #ffffff;
-  --color-success: #1f8a57;
-  --color-error: #c7360f;
-  --color-focus-ring: #524293;
-  --color-rule: #eeebf6;
-  --color-wash: #e5e1f0;
+  --color-signboard: #f6c40c;
+  --color-signboard-ink: #0a2e36;
+  --color-signboard-edge: #b8321f;
+  --color-success: #1d7a4a;
+  --color-error: #b8321f;
+  --color-focus-ring: #0b6f6c;
+  --color-rule: #dbe7e5;
+  --color-wash: #e8f1ef;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --color-bg: #0c0a16;
-  --color-surface: #171029;
-  --color-surface-sunken: #07060d;
-  --color-text-primary: #edeff3;
-  --color-text-secondary: #94a0b4;
-  --color-text-tertiary: #5e6b80;
-  --color-border: #2a2440;
-  --color-border-strong: #3c3459;
-  --color-accent: #b9a3ff;
-  --color-accent-hover: #cdb9ff;
-  --color-accent-bright: #e4d8ff;
-  --color-accent-soft: #241c3f;
-  --color-accent-on-fill: #0c0a16;
-  --color-success: #34c77e;
-  --color-error: #ff6a45;
-  --color-focus-ring: #b9a3ff;
-  --color-rule: #211b36;
-  --color-wash: #211936;
+  --color-bg: #06222a;
+  --color-surface: #0b2f38;
+  --color-surface-sunken: #041a20;
+  --color-text-primary: #e6f0ee;
+  --color-text-secondary: #a3bcb9;
+  --color-text-tertiary: #8fa9a7;
+  --color-border: #1b434c;
+  --color-border-strong: #2c5a63;
+  --color-accent: #5ccfc4;
+  --color-accent-hover: #86ddd4;
+  --color-accent-bright: #a8ebe4;
+  --color-accent-soft: #0f3a40;
+  --color-accent-on-fill: #06222a;
+  --color-signboard: #f6c40c;
+  --color-signboard-ink: #0a2e36;
+  --color-signboard-edge: #d9472f;
+  --color-success: #4cc88a;
+  --color-error: #ff7a62;
+  --color-focus-ring: #5ccfc4;
+  --color-rule: #123840;
+  --color-wash: #0d323b;
   color-scheme: dark;
 }
 
@@ -76,15 +80,17 @@
   --color-accent-bright: var(--color-accent-bright);
   --color-accent-soft: var(--color-accent-soft);
   --color-accent-on-fill: var(--color-accent-on-fill);
+  --color-signboard: var(--color-signboard);
+  --color-signboard-ink: var(--color-signboard-ink);
+  --color-signboard-edge: var(--color-signboard-edge);
   --color-success: var(--color-success);
   --color-error: var(--color-error);
   --color-focus-ring: var(--color-focus-ring);
   --color-rule: var(--color-rule);
   --color-wash: var(--color-wash);
 
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-space-grotesk);
-  --font-mono: var(--font-ibm-plex-mono);
+  --font-sans: var(--font-figtree);
+  --font-heading: var(--font-big-shoulders);
 }
 
 @layer base {
@@ -112,22 +118,6 @@
 
   body {
     background-color: var(--color-bg);
-    background-image:
-      repeating-linear-gradient(
-        0deg,
-        color-mix(in srgb, var(--color-text-primary) 2.5%, transparent) 0,
-        color-mix(in srgb, var(--color-text-primary) 2.5%, transparent) 1px,
-        transparent 1px,
-        transparent 48px
-      ),
-      repeating-linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--color-text-primary) 2.5%, transparent) 0,
-        color-mix(in srgb, var(--color-text-primary) 2.5%, transparent) 1px,
-        transparent 1px,
-        transparent 48px
-      );
-    background-size: 48px 48px;
     color: var(--color-text-primary);
   }
 
@@ -138,88 +128,158 @@
 }
 
 @layer components {
-  /* Typography scale — docs/superpowers/specs/2026-08-19-broadsheet-redesign-design.md §2.2
-     Space Grotesk is variable (wght 300–700) — real weights are available, no
-     synthetic bold risk. Headings use 500; .text-voice stays at 400 so the
-     pull-quote reads as spoken rather than as a headline. */
+  /*
+   * Type scale (perfect fourth, 1.333) on a 17px body. Big Shoulders is a
+   * condensed signage face with an optical-size axis, so display sizes get
+   * its tight "painted sign" cut automatically via font-optical-sizing.
+   */
   .heading-masthead {
     font-family: var(--font-heading);
-    font-weight: 500;
-    font-size: clamp(2.75rem, 2rem + 3.6vw, 4.5rem);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
+    font-weight: 800;
+    font-size: clamp(3.25rem, 1.9rem + 6.4vw, 7.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   .heading-display {
     font-family: var(--font-heading);
-    font-weight: 500;
-    font-size: clamp(2.5rem, 1.8rem + 3.2vw, 3.75rem);
-    line-height: 1;
-    letter-spacing: -0.025em;
+    font-weight: 800;
+    font-size: clamp(2.75rem, 1.9rem + 4vw, 5rem);
+    line-height: 0.92;
+    text-wrap: balance;
   }
 
   .heading-h2 {
     font-family: var(--font-heading);
-    font-weight: 500;
-    font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
+    font-weight: 750;
+    font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3.375rem);
+    line-height: 0.98;
+    text-wrap: balance;
   }
 
   .heading-h3 {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    font-size: 1.5rem;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);
+    line-height: 1.02;
   }
 
   .heading-h4 {
     font-family: var(--font-sans);
-    font-weight: 600;
+    font-weight: 700;
     font-size: 1.125rem;
-    line-height: 1.4;
-  }
-
-  .text-voice {
-    font-family: var(--font-heading);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    line-height: 1.35;
   }
 
   .text-body-lead {
     font-size: 1.25rem;
     line-height: 1.6;
     font-weight: 400;
-    max-width: 54ch;
+    max-width: 52ch;
   }
 
   .text-body {
     font-size: 1.0625rem;
     line-height: 1.7;
     font-weight: 400;
-    max-width: 68ch;
+    max-width: 66ch;
   }
 
   .text-ui {
     font-size: 0.9375rem;
     line-height: 1.4;
+    font-weight: 600;
+  }
+
+  .text-small {
+    font-size: 0.8125rem;
+    line-height: 1.45;
     font-weight: 500;
   }
 
-  .font-mono-figure {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: clamp(2.25rem, 1.6rem + 2.8vw, 4rem);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+  /*
+   * The route signboard: modelled on a painted jeepney destination board.
+   * Upper-case condensed lettering is the vernacular here, not a label
+   * style, which is why it's the only all-caps text on the site.
+   */
+  .signboard {
+    background-color: var(--color-signboard);
+    color: var(--color-signboard-ink);
+    border: 3px solid var(--color-signboard-edge);
+    border-radius: 14px;
+    box-shadow:
+      inset 0 0 0 5px var(--color-signboard),
+      inset 0 0 0 7px color-mix(in srgb, var(--color-signboard-ink) 85%, transparent);
   }
 
-  .font-mono-annotation {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
+  .signboard-text {
+    font-family: var(--font-heading);
+    font-weight: 900;
     text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
   }
+
+  /* Season fills for the month strip and calendar (paired with text labels). */
+  .season-cool {
+    background-color: var(--color-accent-soft);
+  }
+  .season-hot {
+    background-color: color-mix(in srgb, var(--color-signboard) 38%, var(--color-surface));
+  }
+  .season-wet {
+    background-color: color-mix(in srgb, var(--color-text-tertiary) 24%, var(--color-surface));
+  }
+  /* Tip / note callout: a soft signboard-yellow tint with a full border. */
+  .callout-tip {
+    background-color: color-mix(in srgb, var(--color-signboard) 16%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--color-signboard) 55%, var(--color-surface));
+  }
+  [data-theme="dark"] .callout-tip {
+    background-color: color-mix(in srgb, var(--color-signboard) 10%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-signboard) 35%, var(--color-surface));
+  }
+
+  /* Dark theme: lighter tints of yellow/grey turn muddy over Deep Sulu, so
+     keep the fills low-alpha to hold text contrast above 4.5:1. */
+  [data-theme="dark"] .season-hot {
+    background-color: color-mix(in srgb, var(--color-signboard) 16%, var(--color-surface));
+  }
+  [data-theme="dark"] .season-wet {
+    background-color: color-mix(in srgb, var(--color-text-tertiary) 14%, var(--color-surface));
+  }
+
+  .hero-settle {
+    animation: hero-settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.08);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Unlayered on purpose: must beat the Button variant utilities. */
+/* Buttons placed over photography keep fixed light-on-dark colours in both themes. */
+.on-photo-solid {
+  background-color: #ffffff;
+  color: #0a2e36;
+}
+.on-photo-solid:hover {
+  background-color: #d7efec;
+}
+.on-photo-outline {
+  border-color: rgb(255 255 255 / 0.7);
+  color: #ffffff;
+}
+.on-photo-outline:hover {
+  border-color: #ffffff;
+  color: #ffffff;
 }
