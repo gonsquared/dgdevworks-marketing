@@ -25,4 +25,9 @@ describe("src/data/business.ts", () => {
       expect(new URL(url).protocol).toBe("https:");
     }
   });
+
+  it("default meta description fits in a search result snippet", () => {
+    expect(business.metaDescription.length).toBeGreaterThan(50);
+    expect(business.metaDescription.length).toBeLessThanOrEqual(160);
+  });
 });

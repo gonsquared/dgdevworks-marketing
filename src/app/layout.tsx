@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     default: `${business.brandName} | ${business.tagline}`,
     template: `%s | ${business.brandName}`,
   },
-  description: business.positioningCopy,
+  description: business.metaDescription,
   ...(googleVerification ? { verification: { google: googleVerification } } : {}),
 };
 

@@ -115,7 +115,7 @@ export default async function TourPage({ params }: { params: Promise<TourPagePar
                   </div>
                 ))}
               </dl>
-              <Button href="/contact" size="lg" className="mt-6 w-full">
+              <Button href={`/contact?trip=${tour.slug}`} size="lg" className="mt-6 w-full">
                 Ask about dates
               </Button>
               <p className="text-small text-text-tertiary mt-3">Free to ask. 30% deposit only once you approve the plan.</p>

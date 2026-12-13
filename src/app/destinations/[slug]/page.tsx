@@ -83,8 +83,8 @@ export default async function DestinationPage({ params }: { params: Promise<Dest
         <BackLink href="/destinations" label="All destinations" />
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            {destination.intro.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)} className="text-body-lead text-text-secondary mb-6 last:mb-0">
+            {destination.intro.map((paragraph, index) => (
+              <p key={index} className="text-body-lead text-text-secondary mb-6 last:mb-0">
                 {paragraph}
               </p>
             ))}

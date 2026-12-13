@@ -3,9 +3,7 @@
 // sessionStorage and never intercepts form field interaction/focus.
 import { test, expect } from "./fixtures";
 
-const WEBHOOK_PATTERN = "**/api/webhooks/**";
-
-test.describe("Contact form (E6-F1-S2) — webhook mocked/stubbed, never hits the real Discord endpoint", () => {
+test.describe("Contact form (E6-F1-S2) — portfolio demo, nothing is sent", () => {
   test("blocks submission of empty required fields with visible validation errors", async ({ page }) => {
     await page.goto("/contact");
     await page.getByRole("button", { name: "Send my enquiry" }).click();
@@ -25,17 +23,10 @@ test.describe("Contact form (E6-F1-S2) — webhook mocked/stubbed, never hits th
     await expect(page.getByText("Please enter a valid email address.")).toBeVisible();
   });
 
-  test("successful submission shows a success state (Discord call intercepted, never hits discord.com for real)", async ({
-    page,
-  }) => {
-    let webhookCalled = false;
-    await page.route(WEBHOOK_PATTERN, async (route) => {
-      webhookCalled = true;
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ id: "123", content: "ok" }),
-      });
+  test("a valid enquiry shows the demo confirmation and makes no network request", async ({ page }) => {
+    const posts: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST") posts.push(request.url());
     });
 
     await page.goto("/contact");
@@ -44,51 +35,14 @@ test.describe("Contact form (E6-F1-S2) — webhook mocked/stubbed, never hits th
     await page.getByLabel("Tell us about the trip").fill("Family of four, Bohol over Christmas.");
     await page.getByRole("button", { name: "Send my enquiry" }).click();
 
-    await expect(page.getByText(/Salamat! Your enquiry is in/)).toBeVisible();
-    expect(webhookCalled).toBe(true);
+    await expect(page.getByText(/This is a portfolio demo, so nothing was sent/)).toBeVisible();
+    expect(posts).toEqual([]);
   });
 
-  test("webhook failure shows a generic, retry-friendly error — never raw HTTP details", async ({ page }) => {
-    await page.route(WEBHOOK_PATTERN, async (route) => {
-      await route.fulfill({ status: 500, body: "Internal Server Error" });
-    });
-
-    await page.goto("/contact");
-    await page.getByLabel("Name").fill("Jane Founder");
-    await page.getByLabel("Email").fill("jane@startup.com");
-    await page.getByLabel("Tell us about the trip").fill("Family of four, Bohol over Christmas.");
-    await page.getByRole("button", { name: "Send my enquiry" }).click();
-
-    const status = page.getByText(/Your enquiry didn't send/);
-    await expect(status).toBeVisible();
-    await expect(page.locator("body")).not.toContainText(/500|Internal Server Error|TypeError/);
-  });
-
-  test("429 rate-limit response shows a retry-friendly message distinct from the generic error", async ({
-    page,
-  }) => {
-    await page.route(WEBHOOK_PATTERN, async (route) => {
-      await route.fulfill({ status: 429, headers: { "Retry-After": "5" }, body: "" });
-    });
-
-    await page.goto("/contact");
-    await page.getByLabel("Name").fill("Jane Founder");
-    await page.getByLabel("Email").fill("jane@startup.com");
-    await page.getByLabel("Tell us about the trip").fill("Family of four, Bohol over Christmas.");
-    await page.getByRole("button", { name: "Send my enquiry" }).click();
-
-    await expect(page.getByText(/receiving a lot of enquiries/)).toBeVisible();
-  });
-
-  test("honeypot field is not reachable via sequential keyboard Tab navigation", async ({ page }) => {
-    await page.goto("/contact");
-    await page.getByLabel("Name").focus();
-    await page.keyboard.press("Tab"); // -> Email
-    await page.keyboard.press("Tab"); // -> trip select
-    // Honeypot must never receive focus via Tab (tabindex=-1), wherever it
-    // sits in the DOM relative to the optional trip fields.
-    await page.keyboard.press("Tab");
-    const focused = await page.evaluate(() => document.activeElement?.getAttribute("name"));
-    expect(focused).not.toBe("company");
+  test("a tour's \"Ask about dates\" button preselects that tour on the form", async ({ page }) => {
+    await page.goto("/tours/palawan-island-trail");
+    await page.getByRole("link", { name: "Ask about dates" }).click();
+    await expect(page).toHaveURL(/\/contact\?trip=palawan-island-trail/);
+    await expect(page.getByLabel(/Which trip interests you/)).not.toHaveValue("");
   });
 });

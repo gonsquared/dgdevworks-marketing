@@ -141,6 +141,8 @@ export interface BusinessInfo {
   brandName: string;
   tagline: string;
   positioningCopy: string;
+  /** Short (<160 char) default meta description for search results. */
+  metaDescription: string;
   contactEmail: string;
   phone: string;
   baseCity: string;
@@ -155,25 +157,6 @@ export interface BusinessInfo {
 export interface FAQItem {
   question: string;
   answer: string;
-}
-
-export interface DiscordWebhookEmbedField {
-  name: string;
-  value: string;
-  inline?: boolean;
-}
-
-export interface DiscordWebhookEmbed {
-  title?: string;
-  description?: string;
-  color?: number;
-  fields: DiscordWebhookEmbedField[];
-  timestamp?: string;
-}
-
-export interface DiscordWebhookPayload {
-  username?: string;
-  embeds: DiscordWebhookEmbed[];
 }
 
 export interface PortfolioDisclosureCopy {

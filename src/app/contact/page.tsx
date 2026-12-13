@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Section } from "@/components/ui/Section";
 import { Photo } from "@/components/ui/Photo";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
-import { ContactForm } from "@/components/ContactForm";
+import { ContactForm, ContactFormFromQuery } from "@/components/ContactForm";
 import { TrustLine } from "@/components/TrustLine";
 import { JsonLd } from "@/components/JsonLd";
 import { contactFaq } from "@/data/faq";
@@ -31,7 +32,9 @@ export default function ContactPage() {
             </p>
             <div className="mt-10 rounded-2xl border border-border bg-surface p-6 md:p-8">
               <h2 className="heading-h3 mb-6">Your trip</h2>
-              <ContactForm />
+              <Suspense fallback={<ContactForm />}>
+                <ContactFormFromQuery />
+              </Suspense>
             </div>
             <TrustLine className="mt-4">{business.trustLine}</TrustLine>
           </div>

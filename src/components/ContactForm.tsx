@@ -1,12 +1,10 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import { Button } from "@/components/ui/Button";
-import { submitContactForm, type ContactFormFailureReason } from "@/lib/discord";
 import { tours } from "@/data/tours";
-
-type Status = "idle" | "loading" | "success" | "error";
 
 interface FormErrors {
   name?: string;
@@ -22,19 +20,8 @@ const MAX_MESSAGE_LENGTH = 3000;
 const MAX_WHEN_LENGTH = 100;
 const EMPTY_VALUES = { name: "", email: "", message: "", trip: "", when: "", travellers: "" };
 const TRAVELLER_COUNTS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"];
-const SUCCESS_MESSAGE = "Salamat! Your enquiry is in. A trip planner will reply within one working day.";
-
-function friendlyErrorMessage(reason: ContactFormFailureReason) {
-  switch (reason) {
-    case "rate-limited":
-      return "We're receiving a lot of enquiries right now. Try again in a few minutes, or email us directly.";
-    case "placeholder":
-    case "invalid":
-    case "network":
-    default:
-      return "Your enquiry didn't send. Try again, or email us directly.";
-  }
-}
+const SUCCESS_MESSAGE =
+  "Salamat! Your enquiry looks good. This is a portfolio demo, so nothing was sent, but on a live site it would be on its way to a trip planner.";
 
 function validate(values: typeof EMPTY_VALUES): FormErrors {
   const errors: FormErrors = {};
@@ -68,66 +55,28 @@ function validate(values: typeof EMPTY_VALUES): FormErrors {
 }
 
 /**
- * Contact form: client-side validation, loading/success/error states,
- * hidden honeypot field (spam deterrent per docs/api-contract.md security
- * note), and a client-side-only POST to the Discord webhook (no backend).
+ * Contact form: client-side validation and an accessible success state.
+ * This is a portfolio build, so a valid enquiry is never sent anywhere; the
+ * form confirms it locally and resets.
  */
-export function ContactForm() {
+export function ContactForm({ initialTrip = "" }: { initialTrip?: string }) {
   const formId = useId();
-  const [values, setValues] = useState(EMPTY_VALUES);
-  const [honeypot, setHoneypot] = useState("");
+  const [values, setValues] = useState({ ...EMPTY_VALUES, trip: initialTrip });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [status, setStatus] = useState<Status>("idle");
-  const [statusMessage, setStatusMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    // Honeypot tripped — drop the submission without alerting the bot (still
-    // shows the normal success state to the user), but log a dev-visible
-    // warning: hidden fields with common names like "company" are a known
-    // false-positive source from browser/password-manager autofill, and on
-    // a static site with no backend fallback a dropped-but-legitimate lead
-    // is otherwise unrecoverable and invisible.
-    if (honeypot.trim().length > 0) {
-      if (process.env.NODE_ENV !== "production") {
-        console.warn(
-          "[Lakbay Kaagapay] Contact form honeypot field was non-empty — submission was dropped as " +
-            "suspected spam. If this was a false positive (e.g. browser/password-manager autofill), " +
-            "the message was NOT sent."
-        );
-      }
-      setStatus("success");
-      setStatusMessage(SUCCESS_MESSAGE);
-      return;
-    }
 
     const nextErrors = validate(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
+      setSubmitted(false);
       return;
     }
 
-    setStatus("loading");
-    setStatusMessage("");
-
-    const result = await submitContactForm({
-      name: values.name.trim(),
-      email: values.email.trim(),
-      message: values.message.trim(),
-      trip: values.trip,
-      when: values.when.trim(),
-      travellers: values.travellers,
-    });
-
-    if (result.ok) {
-      setStatus("success");
-      setStatusMessage(SUCCESS_MESSAGE);
-      setValues(EMPTY_VALUES);
-    } else {
-      setStatus("error");
-      setStatusMessage(friendlyErrorMessage(result.reason));
-    }
+    setSubmitted(true);
+    setValues(EMPTY_VALUES);
   }
 
   return (
@@ -277,29 +226,24 @@ export function ContactForm() {
         )}
       </div>
 
-      {/* Honeypot — hidden from sighted users and not reachable by keyboard tab order;
-          a filled value indicates a bot. Not a real field, so no visible label is needed. */}
-      <div aria-hidden="true" className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
-        <label htmlFor={`${formId}-company`}>Company</label>
-        <input
-          id={`${formId}-company`}
-          name="company"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          value={honeypot}
-          onChange={(e) => setHoneypot(e.target.value)}
-        />
-      </div>
-
-      <Button type="submit" variant="solid" size="lg" disabled={status === "loading"}>
-        {status === "loading" ? "Sending…" : "Send my enquiry"}
+      <Button type="submit" variant="solid" size="lg">
+        Send my enquiry
       </Button>
 
       <div id={`${formId}-status`} role="status" aria-live="polite">
-        {status === "success" && <p className="text-ui text-success">{statusMessage}</p>}
-        {status === "error" && <p className="text-ui text-error">{statusMessage}</p>}
+        {submitted && <p className="text-ui text-success">{SUCCESS_MESSAGE}</p>}
       </div>
     </form>
   );
+}
+
+/**
+ * ContactForm with the trip preselected from `?trip=<tour slug>`, which tour
+ * pages link to. Reads the query string, so render it inside <Suspense>
+ * (the static export prerenders the fallback).
+ */
+export function ContactFormFromQuery() {
+  const slug = useSearchParams().get("trip");
+  const initialTrip = tours.find((tour) => tour.slug === slug)?.title ?? "";
+  return <ContactForm key={initialTrip} initialTrip={initialTrip} />;
 }

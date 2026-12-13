@@ -5,6 +5,7 @@ import { axe } from "vitest-axe";
 let currentPathname = "/";
 vi.mock("next/navigation", () => ({
   usePathname: () => currentPathname,
+  useSearchParams: () => new URLSearchParams(),
   notFound: () => {
     throw new Error("notFound");
   },

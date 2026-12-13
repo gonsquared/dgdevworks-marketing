@@ -1,6 +1,6 @@
 # Lakbay Kaagapay: Philippine Travel & Tours Site
 
-Portfolio build of a Philippine travel and tours brand, Lakbay Kaagapay ("journey companion") — a fully static, frontend-only Next.js site covering ten destination guides, nine sample tours, a month-by-month travel guide, and a trip-enquiry form. There is no backend service and no database; the contact form POSTs directly from the browser to a Discord incoming webhook.
+Portfolio build of a Philippine travel and tours brand, Lakbay Kaagapay ("journey companion") — a fully static, frontend-only Next.js site covering ten destination guides, nine sample tours, a month-by-month travel guide, and a trip-enquiry form. There is no backend service and no database. The enquiry form is a front-end demo: it validates input and confirms locally, but never sends anything.
 
 ## Tech Stack
 
@@ -8,7 +8,7 @@ Portfolio build of a Philippine travel and tours brand, Lakbay Kaagapay ("journe
 - **Runtime / package manager:** [Bun](https://bun.sh) (`bun.lock` present in the repo — this is the only lockfile; use Bun for all installs/scripts)
 - **Styling:** Tailwind CSS v4, `@theme inline` design tokens in `src/app/globals.css`
 - **Fonts:** Figtree (body/sans) and Big Shoulders (condensed display, with its optical-size axis), loaded via `next/font/google`; see [Typography](#typography) below
-- **Photography:** 16 Wikimedia Commons photos (CC BY / CC BY-SA / CC0) in `public/images/`, attributed on `/credits` from `src/data/photos.ts`
+- **Photography:** 16 Wikimedia Commons photos (CC BY / CC BY-SA / CC0) in `public/images/`, attributed on `/credits` from `src/data/photos.ts`, served as responsive WebP variants through a custom `next/image` loader (`src/lib/imageLoader.ts`)
 - **Animation:** Framer Motion
 - **Unit/component testing:** Vitest + React Testing Library + jsdom + `vitest-axe`
 - **E2E testing:** Playwright + `@axe-core/playwright`
@@ -56,7 +56,7 @@ src/
     layout/             Nav, Footer, MobileNavPanel, PortfolioDisclosureModal, ThemeToggle, Logotype
     ui/                 Reusable primitives: Button, Card, Section, CTABand, FAQAccordion, ScrollReveal, Badge, SpecLabel, StatCallout
   data/                 Typed content data (destinations, tours, seasons, travelGuide, photos, business, faq, portfolioDisclosure, types)
-  lib/                  env.ts (env var accessors), discord.ts (webhook submission), theme.ts, seo.ts, navLinks.ts
+  lib/                  env.ts (env var accessors), theme.ts, seo.ts, navLinks.ts
 docs/                   Internal planning notes — design spec, API contract, dev-stories tracker, session log (gitignored, local-only; not part of a fresh clone)
 tests/
   unit/                 Vitest + React Testing Library specs (components, data, lib, seo, accessibility, security)
@@ -80,13 +80,11 @@ All environment variables are `NEXT_PUBLIC_*` because this is a fully static exp
 
 | Variable | Required | Purpose | Notes |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Yes (safe placeholder default) | Production domain used for canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph metadata | No trailing slash. Placeholder: `https://www.dgdevworks.com` |
-| `NEXT_PUBLIC_DISCORD_WEBHOOK_URL` | Yes (safe placeholder default) | Discord incoming webhook URL that receives contact form submissions (POSTed client-side, `?wait=true`) | Placeholder value is intentionally invalid; the contact form detects the placeholder and short-circuits instead of attempting a request. Get a real value from a Discord server's Integrations > Webhooks settings. |
-| `NEXT_PUBLIC_BOOKING_URL` | Yes (safe placeholder default) | Booking/scheduling link used by every "Book a call" CTA sitewide | Placeholder: `https://cal.com/dgdevworks/placeholder`. Replace with a real Calendly (or equivalent) link before launch. |
+| `NEXT_PUBLIC_SITE_URL` | Yes (safe placeholder default) | Production domain used for canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph metadata | No trailing slash. Placeholder: `https://www.lakbaykaagapay.ph` |
 | `NEXT_PUBLIC_GOOGLE_VERIFICATION` | No | Google Search Console ownership verification meta tag value | Empty/unset is handled defensively (no crash) |
 | `NEXT_PUBLIC_GA_ID` | No | Google Analytics Measurement ID (e.g. `G-XXXXXXXXXX`) | Leave unset to disable analytics |
 
-The 3 required vars ship with safe placeholder defaults (see `src/lib/env.ts`) so `next build` never fails without real values — but the placeholders must be replaced before a real production launch.
+The one required var ships with a safe placeholder default (see `src/lib/env.ts`) so `next build` never fails without a real value, but it must be replaced before a real production launch.
 
 ## Available Scripts
 
@@ -100,9 +98,10 @@ All scripts are run with `bun run <script>` (or `bun <script>` for scripts Bun e
 | `lint` | `eslint` | Lint the codebase |
 | `typecheck` | `tsc --noEmit` | TypeScript strict-mode type checking with no output |
 | `test` | `vitest run` | Run the Vitest unit/component test suite once |
+| `images` | `node scripts/optimize-images.mjs` | Regenerate the 640/1024/1600px WebP variants of every photo in `public/images/`; run after adding or replacing a photo |
 | `test:watch` | `vitest` | Run the Vitest suite in watch mode |
 | `test:coverage` | `vitest run --coverage` | Run the Vitest suite with v8 coverage reporting |
-| `test:e2e` | rebuilds with a realistic Discord webhook env var, then `playwright test` | Run the Playwright E2E suite against the actual static export build (not the dev server) |
+| `test:e2e` | `bun run build && playwright test` | Run the Playwright E2E suite against the actual static export build (not the dev server) |
 
 ## Testing
 
@@ -120,7 +119,7 @@ Runs all specs under `tests/unit/**` (26 test files at last count) against jsdom
 bun run test:e2e
 ```
 
-This script first rebuilds the static export with a realistic (non-placeholder) `NEXT_PUBLIC_DISCORD_WEBHOOK_URL` so the contact form's real code paths are exercised, serves `out/` as static files (`serve`), then runs Playwright (`tests/e2e/**`, 8 spec files at last count) against it — a production-equivalent build per the project's own testing convention (see `playwright.config.ts`). The real Discord endpoint is never contacted in tests; webhook calls are intercepted/mocked via `page.route()`.
+This script first rebuilds the static export, serves `out/` as static files (`serve`), then runs Playwright (`tests/e2e/**`, 8 spec files at last count) against it — a production-equivalent build per the project's own testing convention (see `playwright.config.ts`).
 
 To run Playwright directly against an already-built `out/` (skips the rebuild step):
 
@@ -162,7 +161,7 @@ Steps to deploy:
 
 - **Next.js 16 App Router, static export.** Every route (home, 10 destination guides, 9 tours, travel guide, about, contact, credits) is pre-rendered at build time via `generateStaticParams()`. No server runtime, no API routes, no middleware.
 - **No backend, no database, no API, no Docker.** All content (destinations, tours, seasons, travel guide, photos, business/contact info, FAQ, portfolio-disclosure copy) lives in typed TypeScript data files under `src/data/`, imported directly by pages and components. There is no CMS, no persistence layer, no `app/api/*` route handlers, and no containerization: the project builds to a static export and deploys directly to Vercel (see [Build / Deployment](#build--deployment)).
-- **Contact form → Discord webhook.** The `/contact` form POSTs directly from the browser to a Discord incoming webhook URL (`NEXT_PUBLIC_DISCORD_WEBHOOK_URL`), formatted as an embed. This is the site's only external integration.
+- **Demo enquiry form.** The `/contact` form validates input and shows a confirmation, but sends nothing: this is a portfolio build, so there is no submission endpoint and no external integration.
 - **Theming.** Light-default / dark-toggle theme implemented via CSS custom properties and a `data-theme` attribute on `<html>`, set by a blocking inline script in the root layout before first paint (no flash of incorrect theme), with preference persisted via `localStorage`.
 - **SEO/AEO/GEO.** Per-route `generateMetadata()`, `app/sitemap.ts` / `app/robots.ts` driven by the same data used for `generateStaticParams()`, per-route Open Graph images (`opengraph-image.tsx`, photo-backed, one per destination and tour), and JSON-LD structured data (`TravelAgency` sitewide, `TouristDestination` per destination, `TouristTrip` per tour, `FAQPage` on `/travel-guide` and `/contact`).
 - **Portfolio disclosure modal.** A sitewide, session-scoped modal (`src/components/layout/PortfolioDisclosureModal.tsx`) shown once per browser session on first load, disclosing this is a portfolio project and linking to `/contact`.
@@ -172,7 +171,6 @@ Deeper rationale behind these decisions (why, not just how) lives in internal pl
 ## Troubleshooting
 
 - **Build fails or hangs on `bun install`:** confirm you're using Bun (matching `bun.lock`), not `npm`/`yarn`/`pnpm`. Mixing package managers/lockfiles is a known setup risk — this repo currently has only `bun.lock` committed.
-- **Contact form shows a "not configured" / short-circuit state:** `NEXT_PUBLIC_DISCORD_WEBHOOK_URL` is unset or still the documented placeholder (`src/lib/env.ts`'s `isDiscordWebhookPlaceholder()`). Set a real webhook URL in `.env.local` (or Vercel project settings) to test real submissions.
 - **E2E tests fail locally with a missing browser/library error:** run `bunx playwright install --with-deps` once to install Playwright's browser binaries and OS dependencies.
 - **Theme flashes the wrong value on load:** this should not happen — theme is set by a blocking inline script before first paint. If you see a flash, check that the script in the root layout (`src/app/layout.tsx`) hasn't been altered or moved after other blocking scripts/styles.
 - **TODO:** no other troubleshooting scenarios have been documented yet from real-world usage; add to this section as issues are discovered.
@@ -182,7 +180,6 @@ Deeper rationale behind these decisions (why, not just how) lives in internal pl
 These carry over from the project's design spec:
 
 - **Tour prices** (`src/data/tours.ts`) are realistic samples benchmarked against 2026 operator listings, not live rates. **Visitor fees** in `src/data/destinations.ts` are indicative as of 2026 and change often.
-- **Real booking URL** — `NEXT_PUBLIC_BOOKING_URL` still points at a placeholder (`https://cal.com/dgdevworks/placeholder`); replace with a real scheduling link before launch.
 - **Real production domain** — `NEXT_PUBLIC_SITE_URL` still points at a placeholder value; confirm/replace before launch (affects canonical URLs, sitemap, OG metadata).
 - **Contact details** in `src/data/business.ts` (email, phone, socials) are placeholders.
 - **Live Vercel deployment verification** — see [Build / Deployment](#build--deployment) above.

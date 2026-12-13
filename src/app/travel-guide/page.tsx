@@ -110,8 +110,8 @@ export default function TravelGuidePage() {
               {section.title}
             </h2>
             <ul className="flex flex-col gap-5 lg:col-span-7 lg:col-start-6">
-              {section.points.map((point) => (
-                <li key={point.slice(0, 40)} className="text-body text-text-secondary border-l-2 border-accent pl-5">
+              {section.points.map((point, index) => (
+                <li key={index} className="text-body text-text-secondary border-l-2 border-accent pl-5">
                   {point}
                 </li>
               ))}

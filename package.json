@@ -8,10 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "images": "node scripts/optimize-images.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "NEXT_PUBLIC_DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/123456789012345678/e2e-test-token bun run build && playwright test"
+    "test:e2e": "bun run build && playwright test"
   },
   "dependencies": {
     "clsx": "^2.1.1",

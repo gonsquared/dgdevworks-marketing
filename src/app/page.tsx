@@ -9,7 +9,7 @@ import { TourRow } from "@/components/travel/TourRow";
 import { SeasonStrip } from "@/components/travel/SeasonStrip";
 import { ClosingBand } from "@/components/travel/ClosingBand";
 import { destinations } from "@/data/destinations";
-import { getTourBySlug } from "@/data/tours";
+import { tours } from "@/data/tours";
 import type { TourSlug } from "@/data/types";
 import { buildMetadata } from "@/lib/seo";
 
@@ -47,7 +47,7 @@ const PROMISES = [
 ];
 
 export default function HomePage() {
-  const featuredTours = FEATURED_TOURS.map((slug) => getTourBySlug(slug)!);
+  const featuredTours = FEATURED_TOURS.flatMap((slug) => tours.filter((tour) => tour.slug === slug));
 
   return (
     <>

@@ -1,4 +1,4 @@
-import type { Tour } from "./types";
+import type { DestinationSlug, Tour } from "./types";
 
 /**
  * Nine sample tours. Source of truth for /tours, /tours/[slug], the home
@@ -429,8 +429,8 @@ export function getTourBySlug(slug: string): Tour | undefined {
   return tours.find((tour) => tour.slug === slug);
 }
 
-export function getToursForDestination(slug: string): Tour[] {
-  return tours.filter((tour) => tour.destinationSlugs.includes(slug as Tour["destinationSlugs"][number]));
+export function getToursForDestination(slug: DestinationSlug): Tour[] {
+  return tours.filter((tour) => tour.destinationSlugs.includes(slug));
 }
 
 export function formatPeso(amount: number): string {
