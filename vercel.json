@@ -2,5 +2,32 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "buildCommand": "bun run build",
-  "installCommand": "bun install --frozen-lockfile"
+  "installCommand": "bun install --frozen-lockfile",
+  "redirects": [
+    {
+      "source": "/services",
+      "destination": "/tours",
+      "permanent": true
+    },
+    {
+      "source": "/services/:path*",
+      "destination": "/tours",
+      "permanent": true
+    },
+    {
+      "source": "/work",
+      "destination": "/destinations",
+      "permanent": true
+    },
+    {
+      "source": "/work/:path*",
+      "destination": "/destinations",
+      "permanent": true
+    },
+    {
+      "source": "/pricing",
+      "destination": "/tours",
+      "permanent": true
+    }
+  ]
 }

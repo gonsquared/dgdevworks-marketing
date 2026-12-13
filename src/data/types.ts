@@ -165,6 +165,7 @@ export interface DiscordWebhookEmbedField {
 
 export interface DiscordWebhookEmbed {
   title?: string;
+  description?: string;
   color?: number;
   fields: DiscordWebhookEmbedField[];
   timestamp?: string;

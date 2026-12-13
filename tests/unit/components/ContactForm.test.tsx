@@ -156,4 +156,21 @@ describe("ContactForm (E5-F1-S1 / E5-F1-S2)", () => {
 
     warnSpy.mockRestore();
   });
+
+  it("rejects an over-long travel window instead of sending it", async () => {
+    render(<ContactForm />);
+    const { name, email, message, submit } = getFields();
+    await userEvent.type(name, "Jane");
+    await userEvent.type(email, "jane@example.com");
+    await userEvent.type(message, "Two of us, Palawan in March.");
+    const when = screen.getByLabelText(/When\?/);
+    // Bypass maxLength the way a scripted paste or autofill could.
+    when.removeAttribute("maxlength");
+    await userEvent.type(when, "x".repeat(101));
+    await userEvent.click(submit);
+
+    expect(await screen.findByText(/Keep this short/)).toBeInTheDocument();
+    expect(when).toHaveAttribute("aria-invalid", "true");
+    expect(submitContactFormMock).not.toHaveBeenCalled();
+  });
 });

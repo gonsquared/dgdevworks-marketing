@@ -15,20 +15,31 @@ export interface ContactFormValues {
 
 const ACCENT_DECIMAL = 749420; // #0B6F6C Lagoon accent as decimal RGB
 
+// Discord embed limits: field values max 1024 chars, description max 4096.
+// The free-text message goes in the description (the form caps it at 3000);
+// every other value is clipped defensively so one oversized field can never
+// make Discord reject the whole enquiry with a 400.
+const FIELD_VALUE_LIMIT = 1024;
+const DESCRIPTION_LIMIT = 4096;
+
+function clip(value: string, limit: number): string {
+  return value.length > limit ? `${value.slice(0, limit - 1)}…` : value;
+}
+
 function buildPayload(values: ContactFormValues): DiscordWebhookPayload {
   return {
     username: "Lakbay Kaagapay Trip Enquiry",
     embeds: [
       {
         title: "New trip enquiry",
+        description: clip(values.message, DESCRIPTION_LIMIT),
         color: ACCENT_DECIMAL,
         fields: [
-          { name: "Name", value: values.name, inline: true },
-          { name: "Email", value: values.email, inline: true },
-          { name: "Trip", value: values.trip || "Not specified", inline: true },
-          { name: "When", value: values.when || "Not specified", inline: true },
-          { name: "Travellers", value: values.travellers || "Not specified", inline: true },
-          { name: "Message", value: values.message, inline: false },
+          { name: "Name", value: clip(values.name, FIELD_VALUE_LIMIT), inline: true },
+          { name: "Email", value: clip(values.email, FIELD_VALUE_LIMIT), inline: true },
+          { name: "Trip", value: clip(values.trip || "Not specified", FIELD_VALUE_LIMIT), inline: true },
+          { name: "When", value: clip(values.when || "Not specified", FIELD_VALUE_LIMIT), inline: true },
+          { name: "Travellers", value: clip(values.travellers || "Not specified", FIELD_VALUE_LIMIT), inline: true },
         ],
         timestamp: new Date().toISOString(),
       },

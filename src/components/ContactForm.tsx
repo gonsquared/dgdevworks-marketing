@@ -11,6 +11,7 @@ type Status = "idle" | "loading" | "success" | "error";
 interface FormErrors {
   name?: string;
   email?: string;
+  when?: string;
   message?: string;
 }
 
@@ -18,6 +19,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 200;
 const MAX_MESSAGE_LENGTH = 3000;
+const MAX_WHEN_LENGTH = 100;
 const EMPTY_VALUES = { name: "", email: "", message: "", trip: "", when: "", travellers: "" };
 const TRAVELLER_COUNTS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"];
 const SUCCESS_MESSAGE = "Salamat! Your enquiry is in. A trip planner will reply within one working day.";
@@ -49,6 +51,10 @@ function validate(values: typeof EMPTY_VALUES): FormErrors {
     errors.email = "Please enter your email.";
   } else if (email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email)) {
     errors.email = "Please enter a valid email address.";
+  }
+
+  if (values.when.trim().length > MAX_WHEN_LENGTH) {
+    errors.when = "Keep this short, e.g. \"late March, 7 nights\". Add details in your message.";
   }
 
   const message = values.message.trim();
@@ -209,10 +215,21 @@ export function ContactForm() {
             name="when"
             type="text"
             placeholder="e.g. late March, 7 nights"
+            maxLength={MAX_WHEN_LENGTH}
             value={values.when}
             onChange={(e) => setValues((v) => ({ ...v, when: e.target.value }))}
-            className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-body text-text-primary placeholder:text-text-tertiary"
+            aria-invalid={Boolean(errors.when)}
+            aria-describedby={errors.when ? `${formId}-when-error` : undefined}
+            className={clsx(
+              "mt-1.5 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-body text-text-primary placeholder:text-text-tertiary",
+              errors.when ? "border-error" : "border-border"
+            )}
           />
+          {errors.when && (
+            <p id={`${formId}-when-error`} className="text-ui text-error mt-1.5">
+              {errors.when}
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor={`${formId}-travellers`} className="text-ui text-text-primary">

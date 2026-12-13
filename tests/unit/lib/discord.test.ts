@@ -53,9 +53,26 @@ describe("src/lib/discord.ts (E5-F1-S2 Discord webhook contract, docs/api-contra
     const fields = body.embeds[0].fields;
     expect(fields.find((f: { name: string }) => f.name === "Name").value).toBe("Jane Founder");
     expect(fields.find((f: { name: string }) => f.name === "Email").value).toBe("jane@startup.com");
-    expect(fields.find((f: { name: string }) => f.name === "Message").value).toBe(
-      "We'd like to talk about an MVP build."
-    );
+    expect(body.embeds[0].description).toBe("We'd like to talk about an MVP build.");
+    expect(fields.find((f: { name: string }) => f.name === "Message")).toBeUndefined();
+  });
+
+  it("keeps a 3000-character message intact in the description and clips oversized fields to Discord's limits", async () => {
+    process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/123/real-token";
+    vi.resetModules();
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    global.fetch = fetchSpy as unknown as typeof fetch;
+
+    const { submitContactForm } = await import("@/lib/discord");
+    const longMessage = "a".repeat(3000);
+    await submitContactForm({ name: "Jane", email: "jane@example.com", message: longMessage, when: "w".repeat(2000) });
+
+    const embed = JSON.parse(fetchSpy.mock.calls[0][1].body).embeds[0];
+    expect(embed.description).toBe(longMessage);
+    expect(embed.description.length).toBeLessThanOrEqual(4096);
+    for (const field of embed.fields as { value: string }[]) {
+      expect(field.value.length).toBeLessThanOrEqual(1024);
+    }
   });
 
   it("maps HTTP 429 to a rate-limited failure reason (retry-friendly, no hammer-retry)", async () => {
