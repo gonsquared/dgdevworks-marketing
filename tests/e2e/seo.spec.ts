@@ -17,7 +17,6 @@ const STATIC_ROUTES = [
   "/about",
   "/contact",
   "/credits",
-  "/privacy",
 ];
 const DESTINATION_ROUTES = [
   "/destinations/el-nido",

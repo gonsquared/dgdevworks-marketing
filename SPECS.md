@@ -84,6 +84,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | REQ-1.2.2 | The site SHALL load Figtree (body) and Big Shoulders (condensed display, optical-size axis) through `next/font/google`. | Must Have | Done. `tests/unit/typography/fonts.test.ts`. |
 | REQ-1.3.1 | The Nav, MobileNavPanel and Footer SHALL share one link list: Destinations, Tours, Travel guide, About, Contact. The nav SHALL show a "Plan my trip" CTA, an active-route indicator, and an accessible mobile dialog. | Must Have | Done. `src/lib/navLinks.ts`. |
 | REQ-1.4.1 | A sitewide `PortfolioDisclosureModal` SHALL open about 300ms after first load, once per browser session (`sessionStorage` key `lakbay-portfolio-disclosure-dismissed`, fail-open). It SHALL trap focus, inert the background, close on Esc, the close button or a backdrop click, and respect reduced motion. | Should Have | Done. `tests/e2e/portfolio-disclosure-modal.spec.ts`. |
+| REQ-1.4.2 | A `PrivacyPolicyModal`, with content from `src/data/privacy.ts`, SHALL open from the footer "Privacy" link on every page, from the link under the contact form, and from a `#privacy` URL hash. It SHALL describe only what the site does: the demo form sends nothing, there are no cookies, Google Analytics is mentioned only when `NEXT_PUBLIC_GA_ID` is set, and the site is hosted on Vercel. It SHALL use the same accessible dialog mechanics as the disclosure modal. | Should Have | Done. `tests/unit/components/PrivacyPolicyModal.test.tsx`, `tests/unit/data/privacy.test.ts`, `tests/e2e/privacy.spec.ts`. |
 
 ### Epic 2: Content Data Layer
 

@@ -11,7 +11,6 @@ const STATIC_PAGES = [
   { title: "About", description: "About description", path: "/about" },
   { title: "Plan my trip", description: "Contact description", path: "/contact" },
   { title: "Photo credits", description: "Credits description", path: "/credits" },
-  { title: "Privacy policy", description: "Privacy description", path: "/privacy" },
 ];
 
 describe("src/lib/seo.ts buildMetadata", () => {

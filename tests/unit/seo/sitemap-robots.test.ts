@@ -9,11 +9,11 @@ describe("app/sitemap.ts", () => {
   const urls = entries.map((entry) => entry.url);
 
   it("lists every static page plus every destination and tour", () => {
-    expect(entries).toHaveLength(8 + destinations.length + tours.length);
+    expect(entries).toHaveLength(7 + destinations.length + tours.length);
   });
 
   it("includes each static route", () => {
-    for (const route of ["/destinations", "/tours", "/travel-guide", "/about", "/contact", "/credits", "/privacy"]) {
+    for (const route of ["/destinations", "/tours", "/travel-guide", "/about", "/contact", "/credits"]) {
       expect(urls.some((url) => url.endsWith(route))).toBe(true);
     }
   });

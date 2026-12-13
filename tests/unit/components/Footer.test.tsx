@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Footer } from "@/components/layout/Footer";
 import { business } from "@/data/business";
 import { destinations } from "@/data/destinations";
@@ -34,9 +35,10 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Photo credits" })).toHaveAttribute("href", "/credits");
   });
 
-  it("links to the privacy policy", () => {
+  it("opens the privacy policy modal", async () => {
     render(<Footer />);
-    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+    await userEvent.click(screen.getByRole("button", { name: "Privacy" }));
+    expect(await screen.findByRole("dialog", { name: "Privacy Policy" })).toBeInTheDocument();
   });
 
   it("all external links use target=_blank rel=noopener noreferrer", () => {

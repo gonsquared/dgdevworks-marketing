@@ -25,7 +25,6 @@ const ROUTES = [
   "/about",
   "/contact",
   "/credits",
-  "/privacy",
   "/destinations/el-nido",
   "/destinations/coron",
   "/destinations/siargao",

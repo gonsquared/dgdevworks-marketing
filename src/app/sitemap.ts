@@ -22,7 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/about`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${siteUrl}/contact`, changeFrequency: "yearly", priority: 0.7 },
     { url: `${siteUrl}/credits`, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
   const destinationRoutes: MetadataRoute.Sitemap = destinations.map((destination) => ({

@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Section } from "@/components/ui/Section";
 import { Photo } from "@/components/ui/Photo";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { ContactForm, ContactFormFromQuery } from "@/components/ContactForm";
 import { TrustLine } from "@/components/TrustLine";
+import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
 import { JsonLd } from "@/components/JsonLd";
 import { contactFaq } from "@/data/faq";
 import { business } from "@/data/business";
@@ -39,9 +39,7 @@ export default function ContactPage() {
             </div>
             <TrustLine className="mt-4">
               {business.trustLine}{" "}
-              <Link href="/privacy" className="text-accent underline hover:text-accent-hover">
-                Privacy policy
-              </Link>
+              <PrivacyPolicyLink>Privacy policy</PrivacyPolicyLink>
             </TrustLine>
           </div>
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logotype } from "./Logotype";
 import { navLinks } from "@/lib/navLinks";
 import { business } from "@/data/business";
+import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
 import { destinations } from "@/data/destinations";
 import { Container } from "@/components/ui/Section";
 
@@ -70,9 +71,9 @@ export function Footer() {
             © {YEAR} {business.brandName}. A portfolio project, not a licensed tour operator.
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/privacy" className="text-small text-text-secondary hover:text-text-primary">
+            <PrivacyPolicyLink openOnHash className="text-small text-text-secondary hover:text-text-primary">
               Privacy
-            </Link>
+            </PrivacyPolicyLink>
             <Link href="/credits" className="text-small text-text-secondary hover:text-text-primary">
               Photo credits
             </Link>
