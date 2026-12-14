@@ -57,7 +57,7 @@ src/
     ui/                 Reusable primitives: Button, Card, Section, CTABand, FAQAccordion, ScrollReveal, Badge, SpecLabel, StatCallout
   data/                 Typed content data (destinations, tours, seasons, travelGuide, photos, business, faq, portfolioDisclosure, types)
   lib/                  env.ts (env var accessors), theme.ts, seo.ts, navLinks.ts
-docs/                   Internal planning notes — design spec, API contract, dev-stories tracker, session log (gitignored, local-only; not part of a fresh clone)
+docs/                   Local-only planning notes (gitignored, not part of a fresh clone); only the `image-licenses.md` audit is tracked
 tests/
   unit/                 Vitest + React Testing Library specs (components, data, lib, seo, accessibility, security)
   e2e/                  Playwright specs (run against the built static export, not the dev server)

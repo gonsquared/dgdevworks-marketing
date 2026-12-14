@@ -177,7 +177,7 @@ rawTest.describe("Accessibility audit — PortfolioDisclosureModal open state", 
     await expect(dialog).toBeVisible();
 
     // Under reduced motion the component's `initial`/`animate` props omit
-    // scale/y entirely (opacity-only per §9), so Framer Motion never writes
+    // scale/y entirely (opacity-only), so Framer Motion never writes
     // a transform to the element — assert that directly rather than trying
     // to infer animation duration from the DOM.
     const transform = await dialog.evaluate((el) => getComputedStyle(el).transform);
