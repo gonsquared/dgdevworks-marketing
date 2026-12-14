@@ -1,5 +1,5 @@
 // Uses tests/e2e/fixtures.ts (not "@playwright/test" directly) so the
-// sitewide PortfolioDisclosureModal (E1-F4-S2) is pre-dismissed via
+// sitewide PortfolioDisclosureModal is pre-dismissed via
 // sessionStorage and never inerts the header (hiding the hamburger from the
 // accessibility tree) mid-test.
 import { test, expect } from "./fixtures";
@@ -11,7 +11,7 @@ import { devices } from "@playwright/test";
 const { viewport, isMobile, hasTouch, userAgent } = devices["iPhone 13"];
 test.use({ viewport, isMobile, hasTouch, userAgent });
 
-test.describe("Mobile nav (E1-F3-S2, docs/design-system.md §5/§7)", () => {
+test.describe("Mobile nav", () => {
   test("hamburger opens a dialog with focus trapped, Esc closes and returns focus to the hamburger", async ({
     page,
   }) => {

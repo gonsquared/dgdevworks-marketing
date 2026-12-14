@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { PORTFOLIO_DISCLOSURE_DISMISSED_KEY } from "./fixtures";
 
 /**
- * E1-F4-S2/S3 (docs/design-system.md §9): live-browser coverage for the
+ * Live-browser coverage for the
  * sitewide, once-per-session portfolio disclosure modal. Deliberately
  * imports `test`/`expect` straight from "@playwright/test" (NOT
  * tests/e2e/fixtures.ts) throughout this file, since every test here needs
@@ -11,7 +11,7 @@ import { PORTFOLIO_DISCLOSURE_DISMISSED_KEY } from "./fixtures";
  */
 const HEADING = "This is a portfolio project";
 
-test.describe("PortfolioDisclosureModal (E1-F4-S2, docs/design-system.md §9)", () => {
+test.describe("PortfolioDisclosureModal", () => {
   test("appears on first page load on the home route", async ({ page }) => {
     await page.goto("/");
     const dialog = page.getByRole("dialog", { name: HEADING });

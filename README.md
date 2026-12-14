@@ -57,7 +57,7 @@ src/
     ui/                 Reusable primitives: Button, Card, Section, CTABand, FAQAccordion, ScrollReveal, Badge, SpecLabel, StatCallout
   data/                 Typed content data (destinations, tours, seasons, travelGuide, photos, business, faq, portfolioDisclosure, types)
   lib/                  env.ts (env var accessors), theme.ts, seo.ts, navLinks.ts
-docs/                   Internal planning notes — design spec, API contract, dev-stories tracker, session log (gitignored, local-only; not part of a fresh clone)
+docs/                   Local-only planning notes (gitignored, not part of a fresh clone); only the `image-licenses.md` audit is tracked
 tests/
   unit/                 Vitest + React Testing Library specs (components, data, lib, seo, accessibility, security)
   e2e/                  Playwright specs (run against the built static export, not the dev server)
@@ -183,7 +183,7 @@ These carry over from the project's design spec:
 - **Real production domain** — `NEXT_PUBLIC_SITE_URL` still points at a placeholder value; confirm/replace before launch (affects canonical URLs, sitemap, OG metadata).
 - **Contact details** in `src/data/business.ts` (email, phone, socials) are placeholders.
 - **Live Vercel deployment verification** — see [Build / Deployment](#build--deployment) above.
-- **Known accessibility defects (open):** a WCAG AA color-contrast issue in the Footer (`text-text-tertiary` usage) and a WCAG 1.4.1 use-of-color issue on the About page's inline portfolio link (tracked internally as stories `E1-F3-S3` and `E3-F3-S1`).
+- **Known accessibility defects (open):** a WCAG AA color-contrast issue in the Footer (`text-text-tertiary` usage) and a WCAG 1.4.1 use-of-color issue on the About page's inline portfolio link.
 
 ## Contributing
 

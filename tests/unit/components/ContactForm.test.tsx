@@ -6,7 +6,7 @@ import { tours } from "@/data/tours";
 
 const SUCCESS = /This is a portfolio demo, so nothing was sent/;
 
-describe("ContactForm (E5-F1-S1 / E5-F1-S2)", () => {
+describe("ContactForm", () => {
   function getFields() {
     return {
       name: screen.getByLabelText("Name"),

@@ -1,5 +1,5 @@
 // The cross-route scan, contrast check, and keyboard-nav test below predate the
-// sitewide PortfolioDisclosureModal (E1-F4-S2) and are about page content,
+// sitewide PortfolioDisclosureModal and are about page content,
 // not the modal — they use tests/e2e/fixtures.ts so the modal is
 // pre-dismissed via sessionStorage and never adds noise to those scans or
 // blocks the theme-toggle click. The modal-open axe scan and
@@ -11,7 +11,7 @@ import { test as rawTest } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 /**
- * E6-F1-S3: live-browser accessibility scan across all 16 pre-rendered
+ * Live-browser accessibility scan across all 16 pre-rendered
  * routes, against the actual static export build. This is the authoritative
  * accessibility gate (vs. the jsdom-level axe scan in
  * tests/unit/accessibility/pages-axe.test.tsx, which covers the same DOM
@@ -69,7 +69,7 @@ async function settleScrollRevealAnimations(page: import("@playwright/test").Pag
   await page.waitForTimeout(600);
 }
 
-test.describe("Accessibility audit — axe scan across all 16 routes (E6-F1-S3)", () => {
+test.describe("Accessibility audit — axe scan across all 16 routes", () => {
   for (const route of ROUTES) {
     test(`${route} has no critical/serious axe violations`, async ({ page }) => {
       await page.goto(route);
@@ -113,18 +113,17 @@ test.describe("Accessibility audit — axe scan across all 16 routes (E6-F1-S3)"
 });
 
 /**
- * E1-F4-S3 (docs/design-system.md §9, flagged explicitly in the spec's
- * handoff notes): the existing live-browser axe scan above only ever runs
+ * The existing live-browser axe scan above only ever runs
  * against the modal's dismissed state (every route-scan test above uses the
  * fixture that pre-dismisses it). This block forces the modal open — the
- * same mechanism that previously caught the real Footer contrast defect in
- * E1-F3-S3 — so the dialog's own markup (backdrop, heading, body, CTAs,
+ * same mechanism that previously caught the real Footer contrast defect —
+ * so the dialog's own markup (backdrop, heading, body, CTAs,
  * close button) gets a real accessibility scan, not just a jsdom-level one.
  * Deliberately imports `test` straight from "@playwright/test" (not
  * tests/e2e/fixtures.ts) so sessionStorage starts truly empty and the modal
  * actually opens.
  */
-rawTest.describe("Accessibility audit — PortfolioDisclosureModal open state (E1-F4-S3, docs/design-system.md §9)", () => {
+rawTest.describe("Accessibility audit — PortfolioDisclosureModal open state", () => {
   rawTest("modal open on / has no critical/serious axe violations", async ({ page }) => {
     await page.goto("/");
     const dialog = page.getByRole("dialog", { name: "This is a portfolio project" });
@@ -178,7 +177,7 @@ rawTest.describe("Accessibility audit — PortfolioDisclosureModal open state (E
     await expect(dialog).toBeVisible();
 
     // Under reduced motion the component's `initial`/`animate` props omit
-    // scale/y entirely (opacity-only per §9), so Framer Motion never writes
+    // scale/y entirely (opacity-only), so Framer Motion never writes
     // a transform to the element — assert that directly rather than trying
     // to infer animation duration from the DOM.
     const transform = await dialog.evaluate((el) => getComputedStyle(el).transform);

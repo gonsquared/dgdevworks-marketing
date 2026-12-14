@@ -1,9 +1,9 @@
 // Uses tests/e2e/fixtures.ts (not "@playwright/test" directly) so the
-// sitewide PortfolioDisclosureModal (E1-F4-S2) is pre-dismissed via
+// sitewide PortfolioDisclosureModal is pre-dismissed via
 // sessionStorage and never intercepts form field interaction/focus.
 import { test, expect } from "./fixtures";
 
-test.describe("Contact form (E6-F1-S2) — portfolio demo, nothing is sent", () => {
+test.describe("Contact form — portfolio demo, nothing is sent", () => {
   test("blocks submission of empty required fields with visible validation errors", async ({ page }) => {
     await page.goto("/contact");
     await page.getByRole("button", { name: "Send my enquiry" }).click();

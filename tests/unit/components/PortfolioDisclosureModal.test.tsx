@@ -35,7 +35,7 @@ async function waitForDialogClosed() {
   });
 }
 
-describe("PortfolioDisclosureModal (E1-F4-S2, docs/design-system.md §9)", () => {
+describe("PortfolioDisclosureModal", () => {
   beforeEach(() => {
     window.sessionStorage.clear();
   });
@@ -69,7 +69,7 @@ describe("PortfolioDisclosureModal (E1-F4-S2, docs/design-system.md §9)", () =>
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("renders the exact copy from docs/design-system.md §9 and a working /contact CTA", async () => {
+  it("renders the disclosure copy and a working /contact CTA", async () => {
     renderWithLayoutSiblings();
     const dialog = await findDialog();
     const withinDialog = within(dialog);

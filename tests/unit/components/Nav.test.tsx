@@ -45,7 +45,7 @@ describe("Nav", () => {
 
     await userEvent.click(hamburger);
     expect(hamburger).toHaveAttribute("aria-expanded", "true");
-    // Opening the mobile panel renders a dialog per E1-F3-S2/S1 spec.
+    // Opening the mobile panel renders a labelled dialog.
     expect(screen.getByRole("dialog", { name: "Site navigation" })).toBeInTheDocument();
   });
 

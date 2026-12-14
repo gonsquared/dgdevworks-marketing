@@ -22,7 +22,7 @@ function listSourceFiles(dir: string): string[] {
 const sourceFiles = listSourceFiles(SRC_DIR);
 const fileContents = sourceFiles.map((f) => ({ file: f, content: readFileSync(f, "utf8") }));
 
-describe("Security: external links (docs/design-system.md §8)", () => {
+describe("Security: external links", () => {
   it("every target=\"_blank\" anchor also carries rel=\"noopener noreferrer\" (prevents reverse-tabnabbing)", () => {
     const offenders: string[] = [];
     for (const { file, content } of fileContents) {
