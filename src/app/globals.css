@@ -258,13 +258,14 @@
    * `display` lives here (not in a utility) so `hidden` can override it.
    */
   .theme-switch {
+    --switch-width: 3.75rem;
     --switch-pad: 3px;
     --switch-knob: 1.5rem;
     position: relative;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-    width: 3.75rem;
+    width: var(--switch-width);
     height: 1.875rem;
     padding: var(--switch-pad);
     border-radius: 9999px;
@@ -370,7 +371,7 @@
       inset 0 0 0 1px #2c5a63;
   }
   [data-theme="dark"] .theme-switch-knob {
-    transform: translateX(calc(3.75rem - var(--switch-knob) - 2 * var(--switch-pad)));
+    transform: translateX(calc(var(--switch-width) - var(--switch-knob) - 2 * var(--switch-pad)));
     background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e6f0ee 55%, #c9d9d6 100%);
     box-shadow:
       0 1px 3px rgb(0 0 0 / 0.5),
@@ -388,6 +389,26 @@
   [data-theme="dark"] .theme-switch-stars {
     opacity: 1;
     transform: translateY(0);
+  }
+
+  /* Forced colors strip gradients and shadows, which would erase the whole
+     switch. Fall back to an outlined track with a solid system-colour knob;
+     knob position alone conveys the state. The knob selector matches the
+     specificity of the [data-theme="dark"] rule so the fallback wins. */
+  @media (forced-colors: active) {
+    .theme-switch {
+      border: 1px solid ButtonText;
+    }
+    .theme-switch .theme-switch-knob {
+      forced-color-adjust: none;
+      background: ButtonText;
+      box-shadow: none;
+    }
+    .theme-switch-stars,
+    .theme-switch-clouds,
+    .theme-switch-crater {
+      display: none;
+    }
   }
 
   .hero-settle {
