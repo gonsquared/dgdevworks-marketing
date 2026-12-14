@@ -8,7 +8,7 @@ Portfolio build of a Philippine travel and tours brand, Lakbay Kaagapay ("journe
 - **Runtime / package manager:** [Bun](https://bun.sh) (`bun.lock` present in the repo — this is the only lockfile; use Bun for all installs/scripts)
 - **Styling:** Tailwind CSS v4, `@theme inline` design tokens in `src/app/globals.css`
 - **Fonts:** Figtree (body/sans) and Big Shoulders (condensed display, with its optical-size axis), loaded via `next/font/google`; see [Typography](#typography) below
-- **Photography:** 16 Wikimedia Commons photos (CC BY / CC BY-SA / CC0) in `public/images/`, attributed on `/credits` from `src/data/photos.ts`, served as responsive WebP variants through a custom `next/image` loader (`src/lib/imageLoader.ts`)
+- **Photography:** 16 Wikimedia Commons photos (CC BY / CC BY-SA) in `public/images/`, license audit in [`docs/image-licenses.md`](docs/image-licenses.md), attributed on `/credits` from `src/data/photos.ts`, served as responsive WebP variants through a custom `next/image` loader (`src/lib/imageLoader.ts`)
 - **Animation:** Framer Motion
 - **Unit/component testing:** Vitest + React Testing Library + jsdom + `vitest-axe`
 - **E2E testing:** Playwright + `@axe-core/playwright`
