@@ -15,7 +15,10 @@ export interface ThemeToggleProps {
 }
 
 /**
- * Light/dark theme toggle icon button. Reads the current theme via
+ * Light/dark theme toggle, drawn as a day/night slider (sun over Lagoon sky,
+ * moon over Deep Sulu night). The visuals are keyed off `html[data-theme]` in
+ * globals.css, so the slider shows the right state before hydration; React
+ * only drives the accessible name and pressed state. Reads the current theme via
  * useSyncExternalStore (server snapshot "light" during SSR/hydration,
  * swapping to the real client value in one follow-up render) — the
  * framework-native equivalent of a manual `mounted` guard, avoiding
@@ -38,13 +41,14 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       aria-pressed={isDark}
       aria-label={label}
       title={label}
-      className={clsx(
-        "inline-flex h-9 w-9 items-center justify-center rounded-md border border-transparent text-text-secondary transition-colors hover:border-accent hover:text-accent",
-        className
-      )}
+      className={clsx("theme-switch", className)}
     >
-      <span aria-hidden="true" className="text-base leading-none">
-        {isDark ? "☀" : "☾"}
+      <span aria-hidden="true" className="theme-switch-stars" />
+      <span aria-hidden="true" className="theme-switch-clouds" />
+      <span aria-hidden="true" className="theme-switch-knob">
+        <span className="theme-switch-crater theme-switch-crater-a" />
+        <span className="theme-switch-crater theme-switch-crater-b" />
+        <span className="theme-switch-crater theme-switch-crater-c" />
       </span>
     </button>
   );
