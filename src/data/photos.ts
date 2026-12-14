@@ -1,11 +1,11 @@
-import type { Photo, PhotoKey } from "./types";
+import type { License, Photo, PhotoKey } from "./types";
 
 /**
  * Canonical deed for every license used below. /credits links each credit's
- * license here, which the CC licenses require; add an entry before using a
- * photo under a new license.
+ * license here, which the CC licenses require; extend the `License` type and
+ * this map together before using a photo under a new license.
  */
-export const licenseUrls: Record<string, string> = {
+export const licenseUrls: Record<License, string> = {
   "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
   "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
   "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",

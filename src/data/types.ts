@@ -22,6 +22,9 @@ export type PhotoKey =
   | "batanes"
   | "sabtang";
 
+/** Licenses in use; each needs a deed URL in `licenseUrls` (src/data/photos.ts). */
+export type License = "CC BY 2.0" | "CC BY 4.0" | "CC BY-SA 4.0";
+
 export interface Photo {
   src: string;
   alt: string;
@@ -31,7 +34,7 @@ export interface Photo {
   credit: {
     title: string;
     author: string;
-    license: string;
+    license: License;
     sourceUrl: string;
   };
 }

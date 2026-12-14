@@ -35,7 +35,7 @@ export default function CreditsPage() {
               href={licenseUrls[photo.credit.license]}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-small text-text-tertiary hover:text-accent-hover md:col-span-2 md:text-right"
+              className="text-small text-text-tertiary underline underline-offset-2 hover:text-accent-hover md:col-span-2 md:text-right"
             >
               {photo.credit.license}
               <span className="sr-only"> license (opens Creative Commons in a new tab)</span>

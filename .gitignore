@@ -47,6 +47,8 @@ next-env.d.ts
 
 # local files
 docs/*
+# ...except the image license audit, linked from README.md
+!docs/image-licenses.md
 
 # sandbox/IDE artifacts observed at repo root in this environment — not real
 # project files (confirmed character-special devices via `file`), but
