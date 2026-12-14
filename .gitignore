@@ -45,8 +45,16 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local files
+# local-only working docs: agent plans/specs, story tracker and session log.
+# Kept out of this public repo on purpose — some predate the 2026-08 history
+# scrub and still contain names it removed, and all of them describe the
+# pre-pivot agency site. Publish a doc by adding a ! exception below.
 docs/*
+# ...except the image license audit, linked from README.md
+!docs/image-licenses.md
+
+# impeccable design-hook cache (machine-local)
+.impeccable/
 
 # sandbox/IDE artifacts observed at repo root in this environment — not real
 # project files (confirmed character-special devices via `file`), but

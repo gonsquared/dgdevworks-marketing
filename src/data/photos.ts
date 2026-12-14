@@ -1,9 +1,21 @@
-import type { Photo, PhotoKey } from "./types";
+import type { License, Photo, PhotoKey } from "./types";
 
 /**
- * Destination photography, all sourced from Wikimedia Commons under CC BY,
- * CC BY-SA or CC0 licenses and resized to 1600px. Attribution is rendered
- * on /credits — keep credit fields intact when swapping a photo.
+ * Canonical deed for every license used below. /credits links each credit's
+ * license here, which the CC licenses require; extend the `License` type and
+ * this map together before using a photo under a new license.
+ */
+export const licenseUrls: Record<License, string> = {
+  "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
+  "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+};
+
+/**
+ * Destination photography, all sourced from Wikimedia Commons under CC BY or
+ * CC BY-SA licenses and resized to 1600px. Attribution is rendered on
+ * /credits — keep credit fields intact when swapping a photo, and log the
+ * license check in docs/image-licenses.md.
  */
 export const photos: Record<PhotoKey, Photo> = {
   "hero": {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/ui/Section";
-import { photos } from "@/data/photos";
+import { licenseUrls, photos } from "@/data/photos";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
@@ -31,7 +31,15 @@ export default function CreditsPage() {
               <span className="sr-only"> (opens Wikimedia Commons in a new tab)</span>
             </a>
             <span className="text-body text-text-secondary md:col-span-4">{photo.credit.author}</span>
-            <span className="text-small text-text-tertiary md:col-span-2 md:text-right">{photo.credit.license}</span>
+            <a
+              href={licenseUrls[photo.credit.license]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-small text-text-tertiary underline underline-offset-2 hover:text-accent-hover md:col-span-2 md:text-right"
+            >
+              {photo.credit.license}
+              <span className="sr-only"> license (opens Creative Commons in a new tab)</span>
+            </a>
           </li>
         ))}
       </ul>
