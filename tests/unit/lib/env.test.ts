@@ -6,7 +6,7 @@ const ENV_KEYS = [
   "NEXT_PUBLIC_GA_ID",
 ] as const;
 
-describe("src/lib/env.ts (E1-F1-S3)", () => {
+describe("src/lib/env.ts", () => {
   const original: Record<string, string | undefined> = {};
 
   beforeEach(() => {

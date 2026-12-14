@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { travelFaq } from "@/data/faq";
 
-describe("FAQAccordion (proper disclosure pattern, docs/design-system.md §7)", () => {
+describe("FAQAccordion (proper disclosure pattern)", () => {
   it("renders a button per question with aria-expanded and a controlled region via aria-controls/aria-labelledby", () => {
     render(<FAQAccordion items={travelFaq} />);
     const buttons = screen.getAllByRole("button");

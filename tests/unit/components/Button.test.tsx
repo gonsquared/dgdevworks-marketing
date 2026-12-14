@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Button } from "@/components/ui/Button";
 
-describe("Button primitive (E1-F3-S4)", () => {
+describe("Button primitive", () => {
   it("renders as a <button> when no href is given, and fires onClick", async () => {
     const onClick = vi.fn();
     render(

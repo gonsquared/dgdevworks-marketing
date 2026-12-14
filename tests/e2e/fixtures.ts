@@ -4,7 +4,7 @@ export const PORTFOLIO_DISCLOSURE_DISMISSED_KEY = "lakbay-portfolio-disclosure-d
 
 /**
  * Shared fixture for the pre-existing E2E suite (everything except the tests
- * that specifically exercise PortfolioDisclosureModal, E1-F4-S2/§9). The
+ * that specifically exercise PortfolioDisclosureModal). The
  * modal is sitewide and opens on any route roughly 300ms after first mount
  * whenever sessionStorage has no dismissal flag — which is the case for
  * every fresh Playwright browser context. Left unhandled, it intercepts

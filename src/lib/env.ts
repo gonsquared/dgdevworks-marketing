@@ -7,7 +7,7 @@
  *
  * The one required var ships with a safe placeholder default so `next build`
  * never fails before a real value has been supplied (see
- * docs/api-contract.md and .env.example).
+ * .env.example).
  */
 
 const PLACEHOLDER_SITE_URL = "https://www.lakbaykaagapay.ph";

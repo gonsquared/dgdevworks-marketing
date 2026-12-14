@@ -22,7 +22,7 @@ function Harness({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
-describe("MobileNavPanel (E1-F3-S2, docs/design-system.md §5/§7)", () => {
+describe("MobileNavPanel", () => {
   beforeEach(() => {
     document.body.innerHTML = '<div id="main-content"></div>';
   });

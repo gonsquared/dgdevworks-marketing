@@ -183,7 +183,7 @@ These carry over from the project's design spec:
 - **Real production domain** — `NEXT_PUBLIC_SITE_URL` still points at a placeholder value; confirm/replace before launch (affects canonical URLs, sitemap, OG metadata).
 - **Contact details** in `src/data/business.ts` (email, phone, socials) are placeholders.
 - **Live Vercel deployment verification** — see [Build / Deployment](#build--deployment) above.
-- **Known accessibility defects (open):** a WCAG AA color-contrast issue in the Footer (`text-text-tertiary` usage) and a WCAG 1.4.1 use-of-color issue on the About page's inline portfolio link (tracked internally as stories `E1-F3-S3` and `E3-F3-S1`).
+- **Known accessibility defects (open):** a WCAG AA color-contrast issue in the Footer (`text-text-tertiary` usage) and a WCAG 1.4.1 use-of-color issue on the About page's inline portfolio link.
 
 ## Contributing
 

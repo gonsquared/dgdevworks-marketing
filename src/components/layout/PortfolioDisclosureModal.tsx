@@ -36,8 +36,7 @@ function persistDismissed(): void {
  * flag so it shows once per browsing session regardless of entry route.
  *
  * Reuses MobileNavPanel's accessible-dialog mechanics (FOCUSABLE_SELECTOR,
- * Tab-trap, Esc handling, inert background, reduced-motion fallback) — see
- * docs/design-system.md §9 for the full spec.
+ * Tab-trap, Esc handling, inert background, reduced-motion fallback).
  */
 export function PortfolioDisclosureModal() {
   const [open, setOpen] = useState(false);

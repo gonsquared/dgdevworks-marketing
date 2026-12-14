@@ -5,7 +5,7 @@
 import { test, expect } from "./fixtures";
 
 /**
- * E6-F1-S4: cross-route SEO validation against the actual built static
+ * Cross-route SEO validation against the actual built static
  * export output — metadata uniqueness, sitemap/robots correctness, and
  * JSON-LD presence/parseability on every route.
  */
@@ -43,7 +43,7 @@ const TOUR_ROUTES = [
 ];
 const ALL_ROUTES = [...STATIC_ROUTES, ...DESTINATION_ROUTES, ...TOUR_ROUTES];
 
-test.describe("SEO: sitemap.xml (E4-F1-S2)", () => {
+test.describe("SEO: sitemap.xml", () => {
   test("lists every page", async ({ request }) => {
     const response = await request.get("/sitemap.xml");
     expect(response.status()).toBe(200);
@@ -57,7 +57,7 @@ test.describe("SEO: sitemap.xml (E4-F1-S2)", () => {
   });
 });
 
-test.describe("SEO: robots.txt (E4-F1-S2)", () => {
+test.describe("SEO: robots.txt", () => {
   test("allows crawling and references the sitemap", async ({ request }) => {
     const response = await request.get("/robots.txt");
     expect(response.status()).toBe(200);
@@ -68,7 +68,7 @@ test.describe("SEO: robots.txt (E4-F1-S2)", () => {
   });
 });
 
-test.describe("SEO: per-route metadata uniqueness (E4-F1-S1, E6-F1-S4)", () => {
+test.describe("SEO: per-route metadata uniqueness", () => {
   test("no two routes share an identical <title> or meta description", async ({ page }) => {
     const titles = new Map<string, string>();
     const descriptions = new Map<string, string>();
@@ -148,7 +148,7 @@ test.describe("SEO: JSON-LD structured data", () => {
   });
 });
 
-test.describe("SEO: Open Graph images (E4-F2-S1/S2)", () => {
+test.describe("SEO: Open Graph images", () => {
   test("root and every dynamic route's opengraph-image responds with an image", async ({ request }) => {
     const paths = [
       "/opengraph-image",
