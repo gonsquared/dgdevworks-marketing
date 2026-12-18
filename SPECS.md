@@ -112,6 +112,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | REQ-4.1.1 | Every route SHALL have a unique title, description and canonical URL. The sitemap and robots SHALL be built from the same slug lists as `generateStaticParams()`. | Should Have | Done. |
 | REQ-4.2.1 | The root route, every destination and every tour SHALL have a 1200×630 Open Graph image built from its photo. | Should Have | Done. `src/lib/ogCard.tsx`. |
 | REQ-4.3.1 | The site SHALL emit JSON-LD: `TravelAgency` sitewide, `TouristDestination` per destination, `TouristTrip` per tour (priced in PHP), and `FAQPage` on `/travel-guide` and `/contact`, matching the visible FAQ. | Should Have | Done. `tests/unit/seo/jsonld.test.ts`, `tests/e2e/seo.spec.ts`. |
+| REQ-4.4.1 | The site SHALL be optimised for answer engines (AEO): visible, answer-first "Quick answers" on every destination and tour page and a brand FAQ on `/`, each mirrored in `FAQPage` JSON-LD; `WebPage` JSON-LD with `dateModified` (from `CONTENT_LAST_REVIEWED`) and `speakable`; `TravelAgency` with `knowsAbout`, `priceRange` and an `OfferCatalog`; a build-time `/llms.txt` brief that leads with the portfolio disclosure; and `robots.txt` naming the answer-engine crawlers it allows. All answers SHALL be generated from `src/data`, never written twice. | Should Have | Done. `src/lib/aeo.ts`, `src/data/brandBrief.ts`, `tests/unit/seo/aeo.test.ts`, `tests/e2e/seo.spec.ts`. |
 
 ### Epic 5: Enquiry Form (demo)
 

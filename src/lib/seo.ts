@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { getSiteUrl } from "./env";
 import { OG_SIZE } from "./ogSize";
 import { business } from "@/data/business";
+import { CONTENT_LAST_REVIEWED } from "@/data/brandBrief";
+import { destinations } from "@/data/destinations";
 import { photos } from "@/data/photos";
-import { formatPeso } from "@/data/tours";
+import { formatPeso, tours } from "@/data/tours";
+import { catalogueRange } from "./aeo";
 import type { Destination, FAQItem, Tour } from "@/data/types";
 
 export interface RouteMetadataInput {
@@ -107,6 +110,7 @@ export function breadcrumbJsonLd(crumbs: { name: string; path: string }[]) {
 /** Sitewide TravelAgency JSON-LD, injected once in the root layout. */
 export function travelAgencyJsonLd() {
   const siteUrl = getSiteUrl();
+  const { minPrice, maxPrice } = catalogueRange();
   return {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
@@ -119,8 +123,64 @@ export function travelAgencyJsonLd() {
     telephone: business.phone,
     image: `${siteUrl}${photos.hero.src}`,
     currenciesAccepted: "PHP",
+    priceRange: `${formatPeso(minPrice)}–${formatPeso(maxPrice)}`,
     areaServed: { "@type": "Country", name: "Philippines" },
     address: { "@type": "PostalAddress", addressLocality: "Cebu City", addressCountry: "PH" },
+    // Entity signals for answer engines: what the brand is an authority on,
+    // and the catalogue it sells, each linked to its canonical page.
+    knowsAbout: [
+      "Philippine island hopping",
+      "Responsible travel in the Philippines",
+      "Philippine travel seasons and festivals",
+      ...destinations.map((destination) => destination.name),
+    ],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `${business.brandName} tours`,
+      itemListElement: tours.map((tour) => ({
+        "@type": "Offer",
+        price: tour.priceFromPhp,
+        priceCurrency: "PHP",
+        url: `${siteUrl}/tours/${tour.slug}`,
+        itemOffered: { "@type": "TouristTrip", name: tour.title },
+      })),
+    },
+  };
+}
+
+export interface WebPageJsonLdInput {
+  name: string;
+  description: string;
+  /** Path starting with "/", or "" for the root. */
+  path: string;
+  /**
+   * CSS selectors for the passages a voice assistant should read aloud
+   * (schema.org speakable). Mark those elements with `data-speakable`.
+   */
+  speakable?: string[];
+}
+
+/**
+ * WebPage JSON-LD with a dateModified answer engines can use to judge
+ * freshness, tied to the sitewide WebSite and TravelAgency entities.
+ */
+export function webPageJsonLd({ name, description, path, speakable }: WebPageJsonLdInput) {
+  const siteUrl = getSiteUrl();
+  const url = `${siteUrl}${path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    description,
+    inLanguage: "en-PH",
+    dateModified: CONTENT_LAST_REVIEWED,
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    about: { "@id": `${siteUrl}/#business` },
+    ...(speakable && speakable.length > 0
+      ? { speakable: { "@type": "SpeakableSpecification", cssSelector: speakable } }
+      : {}),
   };
 }
 
