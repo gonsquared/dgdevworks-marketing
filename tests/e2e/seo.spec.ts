@@ -173,12 +173,10 @@ test.describe("SEO: Open Graph images", () => {
     for (const path of paths) {
       const response = await request.get(path);
       expect(response.status(), `${path} did not respond 200`).toBe(200);
-      // Verify by magic bytes rather than the Content-Type header: the plain
-      // static file server used for this E2E run doesn't MIME-sniff
-      // extensionless files the way Next.js's own route handler (or
-      // Vercel's Next.js Runtime build) does in production. See QA report
-      // for a recommendation to verify the real Content-Type header on an
-      // actual Vercel deployment before launch.
+      // Verify by magic bytes rather than the Content-Type header: the cards
+      // are extensionless files, so neither this local static server nor
+      // Vercel can infer their type. Production gets image/png from the
+      // header rules in vercel.json (see tests/unit/seo/vercel-headers.test.ts).
       const body = await response.body();
       const isPng = body.length > 8 && body[0] === 0x89 && body[1] === 0x50 && body[2] === 0x4e && body[3] === 0x47;
       expect(isPng, `${path} did not return valid PNG bytes`).toBe(true);
