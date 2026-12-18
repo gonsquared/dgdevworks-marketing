@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { IMAGE_WIDTHS } from "./src/lib/imageLoader";
 
 const nextConfig: NextConfig = {
   output: "export",
@@ -8,7 +9,7 @@ const nextConfig: NextConfig = {
     loader: "custom",
     loaderFile: "./src/lib/imageLoader.ts",
     // Match the pre-rendered widths so srcset has no duplicate candidates.
-    deviceSizes: [640, 1024, 1600],
+    deviceSizes: [...IMAGE_WIDTHS],
     imageSizes: [],
   },
 };

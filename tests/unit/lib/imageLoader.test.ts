@@ -9,6 +9,8 @@ describe("src/lib/imageLoader.ts", () => {
     expect(imageLoader({ src: "/images/bohol.jpg", width: 320 })).toBe("/images/bohol-640.webp");
     expect(imageLoader({ src: "/images/bohol.jpg", width: 640 })).toBe("/images/bohol-640.webp");
     expect(imageLoader({ src: "/images/bohol.jpg", width: 828 })).toBe("/images/bohol-1024.webp");
+    // A 412px phone at 2.625x density asks for ~1081px: 1280, not 1600.
+    expect(imageLoader({ src: "/images/bohol.jpg", width: 1081 })).toBe("/images/bohol-1280.webp");
     expect(imageLoader({ src: "/images/bohol.jpg", width: 3840 })).toBe("/images/bohol-1600.webp");
   });
 

@@ -8,7 +8,7 @@ import sharp from "sharp";
 
 const IMAGES_DIR = path.join(process.cwd(), "public", "images");
 // Keep in sync with IMAGE_WIDTHS in src/lib/imageLoader.ts.
-const WIDTHS = [640, 1024, 1600];
+const WIDTHS = [640, 1024, 1280, 1600];
 
 const sources = (await readdir(IMAGES_DIR)).filter((file) => file.endsWith(".jpg"));
 

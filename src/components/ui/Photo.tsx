@@ -8,6 +8,12 @@ export interface PhotoProps {
   className?: string;
   /** Responsive sizes hint, e.g. "(min-width: 1024px) 50vw, 100vw". */
   sizes?: string;
+  /**
+   * Set on the one above-the-fold LCP photo per page. Renders
+   * loading="eager" + fetchPriority="high", which the Next 16 docs recommend
+   * over the deprecated `priority` prop (and over `preload`, which must not
+   * be combined with either).
+   */
   priority?: boolean;
   /** Pass "" when the photo is decorative next to text that already names the place. */
   alt?: string;
@@ -26,7 +32,7 @@ export function Photo({ name, className, sizes = "100vw", priority = false, alt 
       width={photo.width}
       height={photo.height}
       sizes={sizes}
-      priority={priority}
+      {...(priority ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
       className={clsx("h-full w-full object-cover", className)}
     />
   );
