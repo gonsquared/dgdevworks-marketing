@@ -55,6 +55,8 @@ export function Photo({ name, className, sizes = "100vw", priority = false, alt 
     // fills its sized parent exactly as before.
     <picture className="contents">
       {props.srcSet ? <source type="image/avif" srcSet={toAvifSrcSet(props.srcSet)} sizes={props.sizes} /> : null}
+      {/* `alt` is already in the spread; repeating it lets jsx-a11y/alt-text
+          see it statically. Don't remove it as redundant. */}
       <img {...props} alt={props.alt} />
     </picture>
   );

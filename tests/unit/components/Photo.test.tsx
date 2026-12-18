@@ -35,10 +35,9 @@ describe("Photo", () => {
     expect(container.querySelector("img")!.className).toMatch(/\bh-full\b.*\bw-full\b.*\bobject-cover\b/);
   });
 
-  it("does not inject a WebP preload that AVIF-capable browsers would download as well", () => {
-    render(<Photo name="hero" priority alt="" />);
-    expect(document.head.querySelector('link[rel="preload"][as="image"]')).toBeNull();
-  });
+  // The "no WebP preload / no double download" guarantee is tested in
+  // tests/e2e/images.spec.ts: preload links only exist in server-rendered
+  // HTML, so a jsdom check here could never fail.
 });
 
 describe("toAvifSrcSet", () => {
