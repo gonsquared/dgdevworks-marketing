@@ -4,9 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { portfolioDisclosureCopy as copy } from "@/data/portfolioDisclosure";
-
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
+import { useModalDialog } from "@/lib/useModalDialog";
 
 export const DISMISSED_KEY = "lakbay-portfolio-disclosure-dismissed";
 const OPEN_DELAY_MS = 300;
@@ -35,8 +33,8 @@ function persistDismissed(): void {
  * leaf sibling of <Nav /> in src/app/layout.tsx, gated by a sessionStorage
  * flag so it shows once per browsing session regardless of entry route.
  *
- * Reuses MobileNavPanel's accessible-dialog mechanics (FOCUSABLE_SELECTOR,
- * Tab-trap, Esc handling, inert background, reduced-motion fallback).
+ * Dialog mechanics (Tab trap, Esc, inert background, scroll lock, focus
+ * return) come from useModalDialog.
  */
 export function PortfolioDisclosureModal() {
   const [open, setOpen] = useState(false);
@@ -59,81 +57,10 @@ export function PortfolioDisclosureModal() {
     setOpen(false);
   }
 
-  useEffect(() => {
-    if (!open) return;
-
-    const previousActiveElement = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    // Inert the three background landmarks (header/main/footer) — one more
-    // than MobileNavPanel's two, since this dialog is a sibling of all three
-    // rather than living inside the header.
-    const headerContent = document.getElementById("site-header-content");
-    const mainContent = document.getElementById("main-content");
-    const footerContent = document.getElementById("site-footer-content");
-    headerContent?.setAttribute("inert", "");
-    headerContent?.setAttribute("aria-hidden", "true");
-    mainContent?.setAttribute("inert", "");
-    mainContent?.setAttribute("aria-hidden", "true");
-    footerContent?.setAttribute("inert", "");
-    footerContent?.setAttribute("aria-hidden", "true");
-
-    function releaseInert() {
-      headerContent?.removeAttribute("inert");
-      headerContent?.removeAttribute("aria-hidden");
-      mainContent?.removeAttribute("inert");
-      mainContent?.removeAttribute("aria-hidden");
-      footerContent?.removeAttribute("inert");
-      footerContent?.removeAttribute("aria-hidden");
-    }
-
-    // Initial focus: the close (X) button, so keyboard/screen-reader users
-    // can dismiss immediately without risking an accidental Enter on the
-    // primary "Get in touch" CTA.
-    closeButtonRef.current?.focus();
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        dismiss();
-        return;
-      }
-      if (event.key !== "Tab" || !panelRef.current) return;
-
-      const focusable = Array.from(
-        panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-      ).filter((el) => el.offsetParent !== null);
-      if (focusable.length === 0) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      releaseInert();
-
-      // Focus return on close: restore whatever had focus at open time (or
-      // document.body if it's gone from the DOM). Moot when "Get in touch"
-      // is the dismissal path, since the browser is about to navigate away.
-      const restoreTarget =
-        previousActiveElement && document.contains(previousActiveElement)
-          ? previousActiveElement
-          : document.body;
-      restoreTarget.focus();
-    };
-  }, [open]);
+  // Initial focus goes to the close (X) button, so keyboard and
+  // screen-reader users can dismiss without risking an accidental Enter on
+  // the primary "Get in touch" CTA.
+  useModalDialog({ open, onClose: dismiss, panelRef, initialFocusRef: closeButtonRef });
 
   return (
     <AnimatePresence>

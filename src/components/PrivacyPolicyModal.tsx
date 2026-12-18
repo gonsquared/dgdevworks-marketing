@@ -5,13 +5,10 @@ import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { business } from "@/data/business";
+import { ContactEmailLink } from "@/components/ContactEmailLink";
 import { PRIVACY_HASH, PRIVACY_LAST_UPDATED, formatPrivacyDate, getPrivacySections } from "@/data/privacy";
 import { getGaId } from "@/lib/env";
-
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
-const BACKGROUND_LANDMARK_IDS = ["site-header-content", "main-content", "site-footer-content"];
+import { useCanPortal, useModalDialog } from "@/lib/useModalDialog";
 
 export interface PrivacyPolicyModalProps {
   open: boolean;
@@ -20,81 +17,26 @@ export interface PrivacyPolicyModalProps {
 
 /**
  * Full privacy policy in an accessible modal dialog. Content comes from
- * src/data/privacy.ts. It follows the same dialog mechanics as
- * PortfolioDisclosureModal (focus trap, Esc, backdrop click, inert background,
- * reduced-motion fallback), with two differences: it's portalled to
- * document.body, because triggers live inside <main>/<footer> and those get
- * inerted, and its panel scrolls because the policy is long.
+ * src/data/privacy.ts. Dialog mechanics (focus trap, Esc, inert background,
+ * focus return) come from useModalDialog. It's portalled to document.body,
+ * because triggers live inside <main>/<footer> and those get inerted, and
+ * its panel scrolls because the policy is long.
  */
 export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
   const headingId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const shouldReduceMotion = useReducedMotion();
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
   // The GA disclosure renders only when analytics is enabled for this build,
   // so the policy never claims tracking that isn't happening.
   const sections = getPrivacySections({ analyticsEnabled: Boolean(getGaId()) });
 
-  useEffect(() => {
-    if (!open) return;
+  useModalDialog({ open, onClose, panelRef, initialFocusRef: closeButtonRef });
+  const canPortal = useCanPortal();
 
-    const previousActiveElement = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const landmarks = BACKGROUND_LANDMARK_IDS.map((id) => document.getElementById(id));
-    for (const el of landmarks) {
-      el?.setAttribute("inert", "");
-      el?.setAttribute("aria-hidden", "true");
-    }
-
-    closeButtonRef.current?.focus();
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onCloseRef.current();
-        return;
-      }
-      if (event.key !== "Tab" || !panelRef.current) return;
-
-      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      for (const el of landmarks) {
-        el?.removeAttribute("inert");
-        el?.removeAttribute("aria-hidden");
-      }
-      const restoreTarget =
-        previousActiveElement && document.contains(previousActiveElement) ? previousActiveElement : document.body;
-      restoreTarget.focus();
-    };
-  }, [open]);
-
-  // Only portal while open: the closed state renders nothing on server and
-  // client alike, so there's no hydration mismatch (open is never true on
-  // first render; the #privacy hash is read in an effect).
-  if (!open || typeof document === "undefined") return null;
+  // Server render and hydration output nothing, so they match; after that
+  // the portal stays mounted and AnimatePresence can play the exit.
+  if (!canPortal) return null;
 
   return createPortal(
     <AnimatePresence>
@@ -178,9 +120,7 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
 
               <p className="text-body text-text-secondary mt-10 border-t border-rule pt-6">
                 Questions or requests about your data:{" "}
-                <a href={`mailto:${business.contactEmail}`} className="text-accent hover:text-accent-hover">
-                  {business.contactEmail}
-                </a>
+                <ContactEmailLink className="text-accent hover:text-accent-hover" />
               </p>
             </div>
           </motion.div>

@@ -6,6 +6,7 @@ import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { ContactForm, ContactFormFromQuery } from "@/components/ContactForm";
 import { TrustLine } from "@/components/TrustLine";
 import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
+import { ContactEmailLink } from "@/components/ContactEmailLink";
 import { JsonLd } from "@/components/JsonLd";
 import { contactFaq } from "@/data/faq";
 import { business } from "@/data/business";
@@ -54,9 +55,7 @@ export default function ContactPage() {
                 <div>
                   <dt className="text-small text-text-tertiary">Email</dt>
                   <dd>
-                    <a href={`mailto:${business.contactEmail}`} className="text-ui text-accent hover:text-accent-hover">
-                      {business.contactEmail}
-                    </a>
+                    <ContactEmailLink />
                   </dd>
                 </div>
                 <div>

@@ -1,4 +1,4 @@
-import type { PortfolioDisclosureCopy } from "./types";
+import type { ContactEmailNoticeCopy, PortfolioDisclosureCopy } from "./types";
 
 /**
  * The portfolio author's real contact section. This travel site's own
@@ -24,6 +24,20 @@ export const portfolioDisclosureCopy: PortfolioDisclosureCopy = {
   primaryCtaHref: PORTFOLIO_CONTACT_URL,
   secondaryCtaLabel: "Keep exploring",
   closeButtonAriaLabel: "Close portfolio notice",
+};
+
+/**
+ * Copy for the notice ContactEmailLink opens in place of the mail app: the
+ * address is a sample, so say so and describe what a live site would do.
+ */
+export const contactEmailNoticeCopy: ContactEmailNoticeCopy = {
+  eyebrow: "Portfolio notice",
+  heading: "This inbox isn't real",
+  demoBodyLead: "Lakbay Kaagapay is a portfolio project, so",
+  demoBodyTail: "is a sample address. Nothing sent to it would reach anyone.",
+  realSiteBody:
+    "On a live travel site, this link would open your email app with a new message to the bookings team, and you'd get a reply within one business day.",
+  backLabel: "Back",
 };
 
 export default portfolioDisclosureCopy;
