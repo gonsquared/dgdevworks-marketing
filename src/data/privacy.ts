@@ -92,7 +92,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
         ...(analyticsEnabled ? ["Google (Google LLC, United States): provides Google Analytics."] : []),
       ],
       after: [
-        "Fonts and photos are served from this site itself, so loading a page doesn't contact any other company. The photo credits link to Wikimedia Commons and Creative Commons, which have their own privacy policies.",
+        "Fonts and photos are served from this site itself, so loading a page doesn't contact any other company. The \"Get in touch\" buttons go to the portfolio author's own website, and the photo credits link to Wikimedia Commons and Creative Commons. Each of those sites has its own privacy policy.",
       ],
     },
     {

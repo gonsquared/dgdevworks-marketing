@@ -183,7 +183,7 @@ export function PortfolioDisclosureModal() {
               <Button variant="ghost" size="md" onClick={dismiss}>
                 {copy.secondaryCtaLabel}
               </Button>
-              <Button variant="solid" size="md" href="/contact" onClick={dismiss}>
+              <Button variant="solid" size="md" href={copy.primaryCtaHref} external onClick={dismiss}>
                 {copy.primaryCtaLabel}
               </Button>
             </div>

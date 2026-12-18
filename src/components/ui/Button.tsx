@@ -52,6 +52,21 @@ function omitOwnProps<T extends object>(props: T): Omit<T, (typeof OWN_PROP_KEYS
   return rest as Omit<T, (typeof OWN_PROP_KEYS)[number]>;
 }
 
+/** Small arrow-out-of-box glyph: the visual "opens in a new tab" cue. */
+function ExternalLinkIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-[0.85em] w-[0.85em] shrink-0" fill="none">
+      <path
+        d="M9.5 2.5h4v4M13.5 2.5 7 9M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /**
  * Shared button primitive — renders a <button> or, when given `href`, a
  * next/link (internal) or plain <a> (external, with safe rel/target).
@@ -80,10 +95,17 @@ export function Button(props: ButtonProps) {
       );
     }
 
+    // External links open in a new tab, so they carry both cues: an icon
+    // for sighted users and "(opens in new tab)" for screen readers.
     if (external) {
       return (
         <a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...anchorRest}>
           {children}
+          <ExternalLinkIcon />
+          {/* Separate text node so the accessible name keeps the space; a
+              whitespace-only flex child isn't rendered, so layout is unchanged. */}
+          {" "}
+          <span className="sr-only">(opens in new tab)</span>
         </a>
       );
     }

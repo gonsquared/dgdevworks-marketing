@@ -84,7 +84,9 @@ test.describe("PortfolioDisclosureModal", () => {
     // entirely, so the role query below must find nothing while inert —
     // proving the background is genuinely unreachable, not just visually
     // covered by the backdrop.
-    await expect(page.getByRole("link", { name: "Plan my trip" })).toHaveCount(0);
+    // Scoped to the header: the modal's own "Get in touch" link has the
+    // same name as the nav's, so an unscoped query would find it.
+    await expect(page.locator("#site-header-content").getByRole("link", { name: "Get in touch" })).toHaveCount(0);
 
     await dialog.getByRole("button", { name: "Close portfolio notice" }).click();
     await expect(dialog).toBeHidden();
@@ -93,16 +95,30 @@ test.describe("PortfolioDisclosureModal", () => {
       const el = page.locator(`#${id}`);
       await expect(el).not.toHaveAttribute("aria-hidden", "true");
     }
-    await expect(page.getByRole("link", { name: "Plan my trip" }).first()).toBeVisible();
+    await expect(page.locator("#site-header-content").getByRole("link", { name: "Get in touch" })).toBeVisible();
   });
 
-  test("'Get in touch' CTA dismisses the modal and navigates to /contact", async ({ page }) => {
+  test("'Get in touch' CTA opens the portfolio author's contact section in a new tab and dismisses the notice", async ({
+    page,
+    context,
+  }) => {
+    // Never hit the real site from tests: answer the external page locally.
+    await context.route("https://www.dgdevworks.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: "<title>stub</title>" })
+    );
     await page.goto("/");
     const dialog = page.getByRole("dialog", { name: HEADING });
     await expect(dialog).toBeVisible();
 
-    await dialog.getByRole("link", { name: "Get in touch" }).click();
-    await expect(page).toHaveURL(/\/contact$/);
+    const [popup] = await Promise.all([
+      context.waitForEvent("page"),
+      dialog.getByRole("link", { name: "Get in touch" }).click(),
+    ]);
+    await popup.waitForLoadState();
+    expect(popup.url()).toBe("https://www.dgdevworks.com/#contact");
+
+    // The travel site stays open in the original tab, with the notice dismissed.
+    expect(page.url()).toMatch(/127\.0\.0\.1:\d+\/$/);
     await expect(dialog).toBeHidden();
   });
 

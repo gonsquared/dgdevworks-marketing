@@ -163,6 +163,8 @@ export interface PortfolioDisclosureCopy {
   heading: string;
   body: string;
   primaryCtaLabel: string;
+  /** Where the primary CTA goes: the portfolio author's own contact section. */
+  primaryCtaHref: string;
   secondaryCtaLabel: string;
   closeButtonAriaLabel: string;
 }

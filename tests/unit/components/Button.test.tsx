@@ -33,10 +33,28 @@ describe("Button primitive", () => {
         Book a call
       </Button>
     );
-    const link = screen.getByRole("link", { name: "Book a call" });
+    const link = screen.getByRole("link", { name: "Book a call (opens in new tab)" });
     expect(link).toHaveAttribute("href", "https://cal.com/dgdevworks/placeholder");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("external links show a decorative new-tab icon that screen readers skip", () => {
+    render(
+      <Button href="https://example.com/" external>
+        Visit
+      </Button>
+    );
+    const icon = screen.getByRole("link").querySelector("svg");
+    expect(icon).not.toBeNull();
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("internal links get no new-tab icon or suffix", () => {
+    render(<Button href="/tours">Browse tours</Button>);
+    const link = screen.getByRole("link", { name: "Browse tours" });
+    expect(link.querySelector("svg")).toBeNull();
+    expect(link).not.toHaveAttribute("target");
   });
 
   it("disabled button state prevents interaction", async () => {

@@ -22,9 +22,13 @@ describe("Nav", () => {
     }
   });
 
-  it("renders a persistent 'Plan my trip' button linking to /contact", () => {
+  it("renders a persistent 'Get in touch' button opening the portfolio author's contact section in a new tab", () => {
     render(<Nav />);
-    expect(screen.getByRole("link", { name: "Plan my trip" })).toHaveAttribute("href", "/contact");
+    const cta = screen.getByRole("link", { name: "Get in touch (opens in new tab)" });
+    expect(cta).toHaveAttribute("href", "https://www.dgdevworks.com/#contact");
+    // New tab, without giving the opened page a handle on this one.
+    expect(cta).toHaveAttribute("target", "_blank");
+    expect(cta).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   it("marks the active route with aria-current=page", () => {
