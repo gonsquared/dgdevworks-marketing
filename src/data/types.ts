@@ -168,3 +168,14 @@ export interface PortfolioDisclosureCopy {
   secondaryCtaLabel: string;
   closeButtonAriaLabel: string;
 }
+
+export interface ContactEmailNoticeCopy {
+  eyebrow: string;
+  heading: string;
+  /** Says the address is a sample; rendered with the email inline after it. */
+  demoBodyLead: string;
+  demoBodyTail: string;
+  /** What clicking the address would do if this were a real business. */
+  realSiteBody: string;
+  backLabel: string;
+}

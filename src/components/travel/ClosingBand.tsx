@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
+import { ContactEmailLink } from "@/components/ContactEmailLink";
 import { Container } from "@/components/ui/Section";
 import { Photo } from "@/components/ui/Photo";
-import { business } from "@/data/business";
 import type { PhotoKey } from "@/data/types";
 
 export interface ClosingBandProps {
@@ -33,12 +33,7 @@ export function ClosingBand({
             <Button href="/contact" size="lg" className="on-photo-solid">
               Plan my trip
             </Button>
-            <a
-              href={`mailto:${business.contactEmail}`}
-              className="text-ui text-white underline decoration-white/50 underline-offset-4 hover:decoration-white"
-            >
-              {business.contactEmail}
-            </a>
+            <ContactEmailLink className="text-ui text-white underline decoration-white/50 underline-offset-4 hover:decoration-white" />
           </div>
         </div>
       </Container>

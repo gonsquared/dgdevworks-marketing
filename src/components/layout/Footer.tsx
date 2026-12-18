@@ -3,6 +3,7 @@ import { Logotype } from "./Logotype";
 import { navLinks } from "@/lib/navLinks";
 import { business } from "@/data/business";
 import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
+import { ContactEmailLink } from "@/components/ContactEmailLink";
 import { destinations } from "@/data/destinations";
 import { Container } from "@/components/ui/Section";
 
@@ -23,9 +24,7 @@ export function Footer() {
             <Logotype />
             <p className="text-body text-text-secondary mt-4 max-w-sm">{business.tagline}</p>
             <address className="mt-5 flex flex-col gap-1.5 not-italic">
-              <a href={`mailto:${business.contactEmail}`} className="text-ui text-accent hover:text-accent-hover">
-                {business.contactEmail}
-              </a>
+              <ContactEmailLink />
               <span className="text-ui text-text-secondary">{business.phone}</span>
               <span className="text-ui text-text-secondary">{business.baseCity}</span>
             </address>

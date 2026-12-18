@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { business } from "@/data/business";
+import { ContactEmailLink } from "@/components/ContactEmailLink";
 import { PRIVACY_HASH, PRIVACY_LAST_UPDATED, formatPrivacyDate, getPrivacySections } from "@/data/privacy";
 import { getGaId } from "@/lib/env";
 
@@ -178,9 +179,7 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
 
               <p className="text-body text-text-secondary mt-10 border-t border-rule pt-6">
                 Questions or requests about your data:{" "}
-                <a href={`mailto:${business.contactEmail}`} className="text-accent hover:text-accent-hover">
-                  {business.contactEmail}
-                </a>
+                <ContactEmailLink className="text-accent hover:text-accent-hover" />
               </p>
             </div>
           </motion.div>
