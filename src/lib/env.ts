@@ -5,12 +5,12 @@
  * consumed here is intentionally public (baked into the client bundle at
  * build time). Nothing in this file should ever hold a real secret.
  *
- * The one required var ships with a safe placeholder default so `next build`
- * never fails before a real value has been supplied (see
+ * The one required var defaults to the production domain so `next build`
+ * never fails and a missing value can't leak a wrong canonical URL (see
  * .env.example).
  */
 
-const PLACEHOLDER_SITE_URL = "https://www.lakbaykaagapay.ph";
+const DEFAULT_SITE_URL = "https://marketing.dgdevworks.com";
 
 function readVar(value: string | undefined, fallback: string): string {
   const trimmed = value?.trim();
@@ -19,7 +19,7 @@ function readVar(value: string | undefined, fallback: string): string {
 
 /** Production domain used for canonical URLs, sitemap, robots, OG metadata. No trailing slash. */
 export function getSiteUrl(): string {
-  return readVar(process.env.NEXT_PUBLIC_SITE_URL, PLACEHOLDER_SITE_URL).replace(/\/+$/, "");
+  return readVar(process.env.NEXT_PUBLIC_SITE_URL, DEFAULT_SITE_URL).replace(/\/+$/, "");
 }
 
 /** Optional Google Search Console verification token. Empty string when unset. */

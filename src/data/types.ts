@@ -149,10 +149,6 @@ export interface BusinessInfo {
   contactEmail: string;
   phone: string;
   baseCity: string;
-  socialLinks: {
-    facebook: string;
-    instagram: string;
-  };
   trustLine: string;
   footerTrustLine: string;
 }

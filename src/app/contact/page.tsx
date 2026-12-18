@@ -12,7 +12,7 @@ import { business } from "@/data/business";
 import { buildMetadata, faqPageJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Plan my trip",
+  title: "Plan my Philippine trip",
   description:
     "Tell Lakbay Kaagapay where and when you'd like to travel in the Philippines. You'll get a free draft itinerary and a clear quote in pesos within one working day.",
   path: "/contact",

@@ -4,7 +4,8 @@ import { OG_SIZE, renderOgCard } from "@/lib/ogCard";
 // Required for static export (`output: 'export'`) — forces build-time generation.
 export const dynamic = "force-static";
 
-export const alt = "Lakbay Kaagapay destination guide";
+// Alt text is set per route in page.tsx generateMetadata (buildMetadata `image`),
+// which overrides this file's own metadata, so no `alt` export here.
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

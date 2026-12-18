@@ -8,9 +8,9 @@ import type { IslandGroup } from "@/data/types";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Destinations",
+  title: "Philippine destination guides",
   description:
-    "Guides to ten Philippine destinations: what to see, when to go, how to get there and what it costs, from El Nido and Siargao to Batanes and the Cordillera rice terraces.",
+    "Guides to ten Philippine destinations: when to go, how to get there, what it costs and what to see, from El Nido and Siargao to Batanes.",
   path: "/destinations",
 });
 

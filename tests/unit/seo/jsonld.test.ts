@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { destinationJsonLd, faqPageJsonLd, tourJsonLd, travelAgencyJsonLd } from "@/lib/seo";
+import {
+  breadcrumbJsonLd,
+  destinationJsonLd,
+  faqPageJsonLd,
+  tourJsonLd,
+  travelAgencyJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo";
 import { business } from "@/data/business";
 import { destinations } from "@/data/destinations";
 import { tours } from "@/data/tours";
@@ -37,5 +44,27 @@ describe("JSON-LD builders", () => {
     expect(data["@type"]).toBe("FAQPage");
     expect(data.mainEntity.map((q) => q.name)).toEqual(travelFaq.map((f) => f.question));
     expect(data.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(travelFaq.map((f) => f.answer));
+  });
+
+  it("travelAgencyJsonLd claims no social profiles", () => {
+    expect(travelAgencyJsonLd()).not.toHaveProperty("sameAs");
+  });
+
+  it("websiteJsonLd names the site and points at the business as publisher", () => {
+    const data = websiteJsonLd();
+    expect(data["@type"]).toBe("WebSite");
+    expect(data.name).toBe(business.brandName);
+    expect(data.publisher["@id"]).toBe(travelAgencyJsonLd()["@id"]);
+  });
+
+  it("breadcrumbJsonLd prepends Home and numbers crumbs with absolute URLs", () => {
+    const data = breadcrumbJsonLd([
+      { name: "Tours", path: "/tours" },
+      { name: "Palawan", path: "/tours/palawan-island-trail" },
+    ]);
+    expect(data["@type"]).toBe("BreadcrumbList");
+    expect(data.itemListElement.map((c) => c.position)).toEqual([1, 2, 3]);
+    expect(data.itemListElement[0].name).toBe("Home");
+    expect(data.itemListElement[2].item).toMatch(/^https?:\/\/.+\/tours\/palawan-island-trail$/);
   });
 });

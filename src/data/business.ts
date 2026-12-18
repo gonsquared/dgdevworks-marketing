@@ -15,10 +15,6 @@ export const business: BusinessInfo = {
   contactEmail: "hello@lakbaykaagapay.ph",
   phone: "+63 917 000 0000",
   baseCity: "Cebu City, Philippines",
-  socialLinks: {
-    facebook: "https://www.facebook.com/",
-    instagram: "https://www.instagram.com/",
-  },
   trustLine: "This demo form doesn't send or store anything you type.",
   footerTrustLine: "Prices in pesos, fees spelled out, local guides on every tour.",
 };

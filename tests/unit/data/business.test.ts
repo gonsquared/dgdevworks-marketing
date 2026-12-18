@@ -20,12 +20,6 @@ describe("src/data/business.ts", () => {
     expect(business.phone).toMatch(/^\+63 /);
   });
 
-  it("social links are absolute https URLs", () => {
-    for (const url of Object.values(business.socialLinks)) {
-      expect(new URL(url).protocol).toBe("https:");
-    }
-  });
-
   it("default meta description fits in a search result snippet", () => {
     expect(business.metaDescription.length).toBeGreaterThan(50);
     expect(business.metaDescription.length).toBeLessThanOrEqual(160);
