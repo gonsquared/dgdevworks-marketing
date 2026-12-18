@@ -18,7 +18,7 @@ import { business } from "./business";
  */
 
 /** ISO date (YYYY-MM-DD). Bump whenever the policy content materially changes. */
-export const PRIVACY_LAST_UPDATED = "2026-12-14";
+export const PRIVACY_LAST_UPDATED = "2026-12-18";
 
 /** URL hash that opens the privacy policy modal from anywhere, e.g. "/#privacy". */
 export const PRIVACY_HASH = "privacy";
@@ -92,7 +92,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
         ...(analyticsEnabled ? ["Google (Google LLC, United States): provides Google Analytics."] : []),
       ],
       after: [
-        "Fonts and photos are served from this site itself, so loading a page doesn't contact any other company. Links to Wikimedia Commons, Facebook and Instagram take you to sites with their own privacy policies.",
+        "Fonts and photos are served from this site itself, so loading a page doesn't contact any other company. The photo credits link to Wikimedia Commons and Creative Commons, which have their own privacy policies.",
       ],
     },
     {

@@ -39,6 +39,8 @@ describe("src/data/privacy.ts", () => {
   it("never mentions integrations the travel site doesn't have", () => {
     for (const enabled of [false, true]) {
       expect(allText(enabled)).not.toMatch(/Discord|Cal\.com|Daryll|DG DevWorks/);
+      // Portfolio project: no social accounts, and the footer links to none.
+      expect(allText(enabled)).not.toMatch(/Facebook|Instagram/);
     }
   });
 
