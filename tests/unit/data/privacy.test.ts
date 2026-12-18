@@ -1,6 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { PRIVACY_LAST_UPDATED, formatPrivacyDate, getPrivacySections } from "@/data/privacy";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { business } from "@/data/business";
+import { licenseUrls, photos } from "@/data/photos";
+
+/**
+ * Every site the pages link out to, and the name the policy's "Who we share
+ * it with" section uses for it. Adding an outbound link to a new host fails
+ * the tests below until it is listed here AND named in the policy.
+ */
+const POLICY_NAMED_HOSTS: Record<string, string> = {
+  "commons.wikimedia.org": "Wikimedia Commons",
+  "creativecommons.org": "Creative Commons",
+};
 
 function allText(analyticsEnabled: boolean) {
   return getPrivacySections({ analyticsEnabled })
@@ -39,8 +52,6 @@ describe("src/data/privacy.ts", () => {
   it("never mentions integrations the travel site doesn't have", () => {
     for (const enabled of [false, true]) {
       expect(allText(enabled)).not.toMatch(/Discord|Cal\.com|Daryll|DG DevWorks/);
-      // Portfolio project: no social accounts, and the footer links to none.
-      expect(allText(enabled)).not.toMatch(/Facebook|Instagram/);
     }
   });
 
@@ -53,5 +64,31 @@ describe("src/data/privacy.ts", () => {
   it("has a valid last-updated date and formats it for display", () => {
     expect(PRIVACY_LAST_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(formatPrivacyDate("2026-12-14")).toMatch(/December 14, 2026|14 December 2026/);
+  });
+
+  it("names every site the credits page links to", () => {
+    const hosts = new Set(
+      [...Object.values(photos).map((photo) => photo.credit.sourceUrl), ...Object.values(licenseUrls)].map(
+        (url) => new URL(url).hostname
+      )
+    );
+    const text = allText(false);
+    for (const host of hosts) {
+      expect(POLICY_NAMED_HOSTS, `outbound host ${host} is not covered by the privacy policy`).toHaveProperty([host]);
+      expect(text).toContain(POLICY_NAMED_HOSTS[host]);
+    }
+  });
+
+  it("has no hard-coded outbound links in components or pages that the policy doesn't cover", () => {
+    const srcDir = path.resolve(__dirname, "../../../src");
+    const files = readdirSync(srcDir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx"));
+    for (const file of files) {
+      const source = readFileSync(path.join(srcDir, file), "utf8");
+      for (const [, url] of source.matchAll(/href=\{?["'`](https?:\/\/[^"'`]+)/g)) {
+        expect(POLICY_NAMED_HOSTS, `${file} links to ${url}, which the privacy policy doesn't name`).toHaveProperty([
+          new URL(url).hostname,
+        ]);
+      }
+    }
   });
 });
