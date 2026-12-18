@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { axe } from "vitest-axe";
 import { ContactEmailLink } from "@/components/ContactEmailLink";
 import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
 import { business } from "@/data/business";
@@ -78,6 +79,53 @@ describe("ContactEmailLink", () => {
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("closes on a backdrop click, but not on a click inside the panel", async () => {
+    renderWithLandmarks(<ContactEmailLink />);
+    await userEvent.click(screen.getByRole("link", { name: business.contactEmail }));
+    const dialog = await screen.findByRole("dialog");
+
+    await userEvent.click(screen.getByRole("heading", { name: copy.heading }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    await userEvent.click(dialog.parentElement as HTMLElement);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("keeps Tab and Shift+Tab on Back, the only control", async () => {
+    renderWithLandmarks(<ContactEmailLink />);
+    await userEvent.click(screen.getByRole("link", { name: business.contactEmail }));
+    const back = await screen.findByRole("button", { name: copy.backLabel });
+
+    await userEvent.tab();
+    expect(back).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(back).toHaveFocus();
+  });
+
+  it("opens the notice on a middle-click too, but ignores a right-click", async () => {
+    renderWithLandmarks(<ContactEmailLink />);
+    const link = screen.getByRole("link", { name: business.contactEmail });
+
+    const rightClick = new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 2 });
+    link.dispatchEvent(rightClick);
+    expect(rightClick.defaultPrevented).toBe(false);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    const middleClick = new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 });
+    link.dispatchEvent(middleClick);
+    expect(middleClick.defaultPrevented).toBe(true);
+    expect(await screen.findByRole("dialog", { name: copy.heading })).toBeInTheDocument();
+  });
+
+  it("has no axe violations while open", async () => {
+    renderWithLandmarks(<ContactEmailLink />);
+    await userEvent.click(screen.getByRole("link", { name: business.contactEmail }));
+    await screen.findByRole("dialog");
+
+    const results = await axe(document.body);
+    expect(results.violations).toEqual([]);
   });
 
   it("inside the privacy policy, Escape closes only the notice, not the policy underneath", async () => {

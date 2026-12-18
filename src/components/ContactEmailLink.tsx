@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { useId, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { business } from "@/data/business";
 import { contactEmailNoticeCopy as copy } from "@/data/portfolioDisclosure";
-
-const BACKGROUND_LANDMARK_IDS = ["site-header-content", "main-content", "site-footer-content"];
+import { useCanPortal, useModalDialog } from "@/lib/useModalDialog";
 
 interface ContactEmailNoticeModalProps {
   open: boolean;
@@ -17,71 +16,19 @@ interface ContactEmailNoticeModalProps {
 /**
  * Tells the visitor the contact address is a portfolio sample and what a
  * live site would do instead. Back is the only action and only closes it;
- * Escape and a backdrop click close it too.
- *
- * Same dialog mechanics as PrivacyPolicyModal (portal, inert landmarks,
- * scroll lock, focus return, reduced motion). Two differences: the panel has
- * a single focusable control, so Tab just stays on Back; and keys are caught
- * on window in the capture phase and stopped there, so when this opens from
- * the email link inside the privacy policy, Escape closes only this notice
- * and the policy's own document-level handler never sees it.
+ * Escape and a backdrop click close it too. Dialog mechanics (focus, inert
+ * background, scroll lock, nesting inside the privacy policy) come from
+ * useModalDialog.
  */
 function ContactEmailNoticeModal({ open, onClose }: ContactEmailNoticeModalProps) {
   const headingId = useId();
   const bodyId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
+  const canPortal = useCanPortal();
+  useModalDialog({ open, onClose, panelRef });
 
-  useEffect(() => {
-    if (!open) return;
-
-    const previousActiveElement = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const landmarks = BACKGROUND_LANDMARK_IDS.map((id) => document.getElementById(id));
-    const newlyInerted = landmarks.filter((el): el is HTMLElement => !!el && !el.hasAttribute("inert"));
-    for (const el of newlyInerted) {
-      el.setAttribute("inert", "");
-      el.setAttribute("aria-hidden", "true");
-    }
-
-    panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        onCloseRef.current();
-      } else if (event.key === "Tab") {
-        // Back is the only focusable control: keep focus on it.
-        event.preventDefault();
-        event.stopPropagation();
-        panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown, true);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown, true);
-      document.body.style.overflow = previousOverflow;
-      // Release only what this dialog inerted, so a privacy policy still
-      // open underneath keeps the page behind it inert.
-      for (const el of newlyInerted) {
-        el.removeAttribute("inert");
-        el.removeAttribute("aria-hidden");
-      }
-      const restoreTarget =
-        previousActiveElement && document.contains(previousActiveElement) ? previousActiveElement : document.body;
-      restoreTarget.focus();
-    };
-  }, [open]);
-
-  if (!open || typeof document === "undefined") return null;
+  if (!canPortal) return null;
 
   return createPortal(
     <AnimatePresence>
@@ -113,7 +60,7 @@ function ContactEmailNoticeModal({ open, onClose }: ContactEmailNoticeModalProps
             </h2>
             <div id={bodyId}>
               <p className="text-body text-text-secondary mt-3">
-                {copy.demoBodyLead} <span className="text-text-primary break-all">{business.contactEmail}</span>{" "}
+                {copy.demoBodyLead} <span className="text-text-primary break-words">{business.contactEmail}</span>{" "}
                 {copy.demoBodyTail}
               </p>
               <p className="text-body text-text-secondary mt-3">{copy.realSiteBody}</p>
@@ -139,20 +86,32 @@ export interface ContactEmailLinkProps {
 
 /**
  * The site's contact email. It stays a real mailto: anchor, so without JS it
- * still works as a normal link, but a click opens the portfolio notice
- * instead of the visitor's mail app.
+ * still works as a normal link, but a click (or middle-click) opens the
+ * portfolio notice instead of the visitor's mail app.
  */
 export function ContactEmailLink({ className = "text-ui text-accent hover:text-accent-hover" }: ContactEmailLinkProps) {
   const [open, setOpen] = useState(false);
 
-  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+  function openNotice(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     setOpen(true);
   }
 
+  // Middle-click fires auxclick, not click, and would still open the mail
+  // app. Right-click (button 2) is left alone so the context menu still works.
+  function handleAuxClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button === 1) openNotice(event);
+  }
+
   return (
     <>
-      <a href={`mailto:${business.contactEmail}`} onClick={handleClick} aria-haspopup="dialog" className={className}>
+      <a
+        href={`mailto:${business.contactEmail}`}
+        onClick={openNotice}
+        onAuxClick={handleAuxClick}
+        aria-haspopup="dialog"
+        className={className}
+      >
         {business.contactEmail}
       </a>
       <ContactEmailNoticeModal open={open} onClose={() => setOpen(false)} />
