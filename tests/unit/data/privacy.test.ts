@@ -64,6 +64,31 @@ describe("src/data/privacy.ts", () => {
     expect(text).toContain("National Privacy Commission");
   });
 
+  it("is honest that the site's email address is a sample with no inbox behind it", () => {
+    for (const enabled of [false, true]) {
+      const text = allText(enabled);
+      expect(text).toMatch(/sample with no inbox/);
+      expect(text).toContain("portfolio author's own website");
+      expect(text).not.toMatch(/email provider|within 30 days/i);
+    }
+  });
+
+  it("only claims no third party is contacted on page load when analytics is off", () => {
+    const claim = "loading a page doesn't contact any other company";
+    const sentencesWithClaim = (enabled: boolean) =>
+      allText(enabled)
+        .split(/(?<=\.)\s+|\n/)
+        .filter((sentence) => sentence.includes(claim));
+
+    // Analytics off: the unqualified claim is made.
+    expect(sentencesWithClaim(false)).not.toHaveLength(0);
+    for (const sentence of sentencesWithClaim(false)) expect(sentence).not.toMatch(/Google Analytics/);
+
+    // Analytics on: every sentence making the claim must carve out Google Analytics.
+    expect(sentencesWithClaim(true)).not.toHaveLength(0);
+    for (const sentence of sentencesWithClaim(true)) expect(sentence).toMatch(/^Apart from Google Analytics,/);
+  });
+
   it("never mentions integrations the travel site doesn't have", () => {
     for (const enabled of [false, true]) {
       expect(allText(enabled)).not.toMatch(/Discord|Cal\.com|Daryll|DG DevWorks/);

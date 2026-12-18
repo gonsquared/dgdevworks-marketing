@@ -8,7 +8,7 @@ Portfolio build of a Philippine travel and tours brand, Lakbay Kaagapay ("journe
 - **Runtime / package manager:** [Bun](https://bun.sh) (`bun.lock` present in the repo — this is the only lockfile; use Bun for all installs/scripts)
 - **Styling:** Tailwind CSS v4, `@theme inline` design tokens in `src/app/globals.css`
 - **Fonts:** Figtree (body/sans) and Big Shoulders (condensed display, with its optical-size axis), loaded via `next/font/google`; see [Typography](#typography) below
-- **Photography:** 16 Wikimedia Commons photos (CC BY / CC BY-SA) in `public/images/`, license audit in [`docs/image-licenses.md`](docs/image-licenses.md), attributed on `/credits` from `src/data/photos.ts`, served as responsive WebP variants through a custom `next/image` loader (`src/lib/imageLoader.ts`)
+- **Photography:** 16 Wikimedia Commons photos (CC BY / CC BY-SA) in `public/images/`, license audit in [`docs/image-licenses.md`](docs/image-licenses.md), attributed on `/credits` from `src/data/photos.ts`, served as responsive AVIF and WebP variants (640/1024/1280/1600px) through a custom `next/image` loader (`src/lib/imageLoader.ts`) and a `<picture>` element in `src/components/ui/Photo.tsx`
 - **Animation:** Framer Motion
 - **Unit/component testing:** Vitest + React Testing Library + jsdom + `vitest-axe`
 - **E2E testing:** Playwright + `@axe-core/playwright`
@@ -50,13 +50,15 @@ bunx serve out
 
 ```
 src/
-  app/                  App Router routes (pages, layouts, sitemap.ts, robots.ts, opengraph-image.tsx)
+  app/                  App Router routes (pages, layouts, sitemap.ts, robots.ts, opengraph-image.tsx, llms.txt/route.ts)
     about/ contact/ credits/ destinations/ destinations/[slug]/ tours/ tours/[slug]/ travel-guide/
-  components/
+  components/           ContactForm, ContactEmailLink, PrivacyPolicyModal, QuickAnswers, JsonLd, TrustLine
     layout/             Nav, Footer, MobileNavPanel, PortfolioDisclosureModal, ThemeToggle, Logotype
-    ui/                 Reusable primitives: Button, Card, Section, CTABand, FAQAccordion, ScrollReveal, Badge, SpecLabel, StatCallout
-  data/                 Typed content data (destinations, tours, seasons, travelGuide, photos, business, faq, portfolioDisclosure, types)
-  lib/                  env.ts (env var accessors), theme.ts, seo.ts, navLinks.ts
+    travel/             HomeHero, RouteBoard, DestinationMosaic, TourRow, SeasonStrip, ClosingBand
+    ui/                 Reusable primitives: BackLink, Button, FAQAccordion, Photo, Section
+  data/                 Typed content data (destinations, tours, seasons, travelGuide, photos, business, faq, brandBrief, privacy, portfolioDisclosure, types)
+  lib/                  env.ts (env var accessors), aeo.ts, seo.ts, imageLoader.ts, ogCard.tsx, ogSize.ts, theme.ts, navLinks.ts, useModalDialog.ts
+scripts/                optimize-images.mjs (generates the AVIF/WebP photo variants)
 docs/                   Local-only planning notes (gitignored, not part of a fresh clone); only the `image-licenses.md` audit is tracked
 tests/
   unit/                 Vitest + React Testing Library specs (components, data, lib, seo, accessibility, security)
@@ -97,8 +99,8 @@ All scripts are run with `bun run <script>` (or `bun <script>` for scripts Bun e
 | `start` | `next start` | Start the Next.js production server — **TODO:** not applicable to this static-export deployment target (Vercel serves `out/` directly); kept for local parity/debugging only |
 | `lint` | `eslint` | Lint the codebase |
 | `typecheck` | `tsc --noEmit` | TypeScript strict-mode type checking with no output |
+| `images` | `node scripts/optimize-images.mjs` | Regenerate the 640/1024/1280/1600px AVIF and WebP variants of every photo in `public/images/`; run after adding or replacing a photo |
 | `test` | `vitest run` | Run the Vitest unit/component test suite once |
-| `images` | `node scripts/optimize-images.mjs` | Regenerate the 640/1024/1600px WebP variants of every photo in `public/images/`; run after adding or replacing a photo |
 | `test:watch` | `vitest` | Run the Vitest suite in watch mode |
 | `test:coverage` | `vitest run --coverage` | Run the Vitest suite with v8 coverage reporting |
 | `test:e2e` | `bun run build && playwright test` | Run the Playwright E2E suite against the actual static export build (not the dev server) |
@@ -111,7 +113,7 @@ All scripts are run with `bun run <script>` (or `bun <script>` for scripts Bun e
 bun run test
 ```
 
-Runs all specs under `tests/unit/**` (26 test files at last count) against jsdom, covering data-layer shape/cross-reference checks, components, `src/lib/*` accessors, SEO metadata/JSON-LD, and accessibility (`vitest-axe`) and security checks. Config: `vitest.config.ts`.
+Runs all specs under `tests/unit/**` (40 test files at last count) against jsdom, covering data-layer shape/cross-reference checks, components, `src/lib/*` accessors, SEO metadata/JSON-LD, and accessibility (`vitest-axe`) and security checks. Config: `vitest.config.ts`.
 
 **End-to-end tests (Playwright):**
 
@@ -119,7 +121,7 @@ Runs all specs under `tests/unit/**` (26 test files at last count) against jsdom
 bun run test:e2e
 ```
 
-This script first rebuilds the static export, serves `out/` as static files (`serve`), then runs Playwright (`tests/e2e/**`, 8 spec files at last count) against it — a production-equivalent build per the project's own testing convention (see `playwright.config.ts`).
+This script first rebuilds the static export, serves `out/` as static files (`serve`), then runs Playwright (`tests/e2e/**`, 10 spec files at last count) against it — a production-equivalent build per the project's own testing convention (see `playwright.config.ts`).
 
 To run Playwright directly against an already-built `out/` (skips the rebuild step):
 
@@ -145,15 +147,18 @@ Deployment target is **Vercel**, configured via `vercel.json`:
   "framework": "nextjs",
   "buildCommand": "bun run build",
   "installCommand": "bun install --frozen-lockfile",
-  "outputDirectory": "out"
+  "redirects": [ ... ],
+  "headers": [ ... ]
 }
 ```
+
+`redirects` permanently forward the retired DG DevWorks routes (`/services`, `/pricing` → `/tours`; `/work` → `/destinations`). `headers` set `Content-Type` on the extensionless Open Graph image routes and `/llms.txt`, and a one-week `Cache-Control` on `/images/*`. There is no `outputDirectory`: with `framework: "nextjs"`, Vercel picks up the static export itself.
 
 Steps to deploy:
 
 1. Set environment variables (see [Environment Variables](#environment-variables)) in the Vercel project settings as **Config** (not Secret) variables. `NEXT_PUBLIC_SITE_URL` can be left unset: the code default is the production domain. Override it only for another deployment.
 2. Push/merge to the branch connected to the Vercel project, or run `vercel --prod` from a machine with Vercel CLI access.
-3. Vercel runs `bun install --frozen-lockfile` then `bun run build`, and serves the static `out/` directory.
+3. Vercel runs `bun install --frozen-lockfile` then `bun run build`, and serves the static export.
 
 **TODO:** an actual live Vercel preview/production deployment has not been independently verified end-to-end in this environment (no deploy credentials/network egress were available during the last QA pass). Confirm all routes serve correctly, and confirm the `Content-Type: image/png` header on the extensionless Open Graph image routes, on a real Vercel deployment before public launch.
 
@@ -164,7 +169,10 @@ Steps to deploy:
 - **Demo enquiry form.** The `/contact` form validates input and shows a confirmation, but sends nothing: this is a portfolio build, so there is no submission endpoint and no external integration.
 - **Theming.** Light-default / dark-toggle theme implemented via CSS custom properties and a `data-theme` attribute on `<html>`, set by a blocking inline script in the root layout before first paint (no flash of incorrect theme), with preference persisted via `localStorage`.
 - **SEO/AEO/GEO.** Per-route `generateMetadata()`, `app/sitemap.ts` / `app/robots.ts` driven by the same data used for `generateStaticParams()`, per-route Open Graph images (`opengraph-image.tsx`, photo-backed, one per destination and tour), and JSON-LD structured data (`TravelAgency` sitewide, `TouristDestination` per destination, `TouristTrip` per tour, `FAQPage` on `/travel-guide` and `/contact`). AEO adds answer-first "Quick answers" on every destination and tour page, a press-kit-style brand FAQ and fact sheet on `/`, `WebPage` JSON-LD with `dateModified`/`speakable`, a build-time `/llms.txt`, and named answer-engine crawlers in `robots.txt` (`src/lib/aeo.ts`, copy in `src/data/brandBrief.ts`). Bump `CONTENT_LAST_REVIEWED` after each content review.
-- **Portfolio disclosure modal.** A sitewide, session-scoped modal (`src/components/layout/PortfolioDisclosureModal.tsx`) shown once per browser session on first load, disclosing this is a portfolio project and linking to `/contact`.
+- **Portfolio disclosure modal.** A sitewide, session-scoped modal (`src/components/layout/PortfolioDisclosureModal.tsx`) shown once per browser session on first load, disclosing this is a portfolio project and linking to the portfolio author's contact page.
+- **Sample email notice.** The brand email address is fictional, with no inbox behind it. Every link to it (`src/components/ContactEmailLink.tsx`) opens a short notice explaining what a live site would do, instead of the mail app.
+- **Privacy policy modal.** `src/components/PrivacyPolicyModal.tsx` renders the policy from `src/data/privacy.ts`. It opens from the footer "Privacy" link, the link under the contact form, or a `#privacy` URL hash, and mentions Google Analytics only when `NEXT_PUBLIC_GA_ID` is set. Keep the policy in step with what the site does, and bump `PRIVACY_LAST_UPDATED` when it changes.
+- **Dialogs.** All three modals share `src/lib/useModalDialog.ts` (focus trap, Esc, inert background, scroll lock, nesting).
 
 Deeper rationale behind these decisions (why, not just how) lives in internal planning notes (`docs/`) that are gitignored and not part of a fresh clone.
 
@@ -180,9 +188,9 @@ Deeper rationale behind these decisions (why, not just how) lives in internal pl
 These carry over from the project's design spec:
 
 - **Tour prices** (`src/data/tours.ts`) are realistic samples benchmarked against 2026 operator listings, not live rates. **Visitor fees** in `src/data/destinations.ts` are indicative as of 2026 and change often.
-- **Contact details** in `src/data/business.ts` (email, phone) are fictional; this is a portfolio project with no social accounts.
+- **Contact details** in `src/data/business.ts` (email, phone) are fictional, with no inbox behind the email address; this is a portfolio project with no social accounts.
 - **Live Vercel deployment verification** — see [Build / Deployment](#build--deployment) above.
-- **Known accessibility defects (open):** a WCAG AA color-contrast issue in the Footer (`text-text-tertiary` usage) and a WCAG 1.4.1 use-of-color issue on the About page's inline portfolio link.
+- **Favicon and boilerplate assets:** `src/app/favicon.ico` is still the create-next-app Vercel logo, and the unused `public/*.svg` boilerplate icons are still present (see [`docs/image-licenses.md`](docs/image-licenses.md)).
 
 ## Contributing
 

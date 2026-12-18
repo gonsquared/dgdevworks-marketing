@@ -16,8 +16,9 @@ and recording what the license requires of us.
 ## Photography (`public/images/`)
 
 Each `*.jpg` is a 1600px resize of the Commons original. The `-640`, `-1024`,
-and `-1600.webp` siblings are generated from it by `scripts/optimize-images.mjs`
-(resize + format conversion only) and fall under the same license.
+`-1280` and `-1600` `.webp` and `.avif` siblings are generated from it by
+`scripts/optimize-images.mjs` (resize + format conversion only) and fall under
+the same license.
 
 | Key | Author | License | Source |
 | --- | --- | --- | --- |
@@ -82,5 +83,5 @@ el-nido, bohol, boracay, siquijor).
    notices. Avoid identifiable people in close-up unless model-released.
 3. Copy title, author (as Commons asks to be credited), license and source URL
    into `src/data/photos.ts`. Add the license to `licenseUrls` if it's new.
-4. Run `bun run images` to regenerate WebP variants, then the unit tests.
+4. Run `bun run images` to regenerate the AVIF and WebP variants, then the unit tests.
 5. Add a row to the table above and update **Last audited**.

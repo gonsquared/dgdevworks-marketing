@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PrivacyPolicyLink } from "@/components/PrivacyPolicyModal";
 import { business } from "@/data/business";
+import { PORTFOLIO_CONTACT_URL } from "@/data/portfolioDisclosure";
 
 function renderWithLandmarks(ui: React.ReactElement) {
   return render(
@@ -34,6 +35,10 @@ describe("PrivacyPolicyModal / PrivacyPolicyLink", () => {
       "href",
       `mailto:${business.contactEmail}`
     );
+    // The sample address has no inbox, so real requests go to the portfolio author.
+    const realContact = screen.getByRole("link", { name: "contact the portfolio author" });
+    expect(realContact).toHaveAttribute("href", PORTFOLIO_CONTACT_URL);
+    expect(realContact).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   it("moves focus to the close button, inerts the background, and is portalled outside <main>", async () => {

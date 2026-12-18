@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { business } from "@/data/business";
 import { ContactEmailLink } from "@/components/ContactEmailLink";
+import { PORTFOLIO_CONTACT_URL } from "@/data/portfolioDisclosure";
 import { PRIVACY_HASH, PRIVACY_LAST_UPDATED, formatPrivacyDate, getPrivacySections } from "@/data/privacy";
 import { getGaId } from "@/lib/env";
 import { useCanPortal, useModalDialog } from "@/lib/useModalDialog";
@@ -119,8 +120,18 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
               </div>
 
               <p className="text-body text-text-secondary mt-10 border-t border-rule pt-6">
-                Questions or requests about your data:{" "}
-                <ContactEmailLink className="text-accent hover:text-accent-hover" />
+                Questions about your data:{" "}
+                <a
+                  href={PORTFOLIO_CONTACT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent hover:text-accent-hover underline underline-offset-2"
+                >
+                  contact the portfolio author
+                </a>
+                . The site&apos;s own address,{" "}
+                <ContactEmailLink className="text-accent hover:text-accent-hover" />, is a sample with no inbox
+                behind it.
               </p>
             </div>
           </motion.div>
