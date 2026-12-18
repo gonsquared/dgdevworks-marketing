@@ -74,8 +74,19 @@ describe("src/data/privacy.ts", () => {
   });
 
   it("only claims no third party is contacted on page load when analytics is off", () => {
-    expect(allText(false)).toMatch(/loading a page doesn't contact any other company/);
-    expect(allText(true)).toMatch(/Apart from Google Analytics/);
+    const claim = "loading a page doesn't contact any other company";
+    const sentencesWithClaim = (enabled: boolean) =>
+      allText(enabled)
+        .split(/(?<=\.)\s+|\n/)
+        .filter((sentence) => sentence.includes(claim));
+
+    // Analytics off: the unqualified claim is made.
+    expect(sentencesWithClaim(false)).not.toHaveLength(0);
+    for (const sentence of sentencesWithClaim(false)) expect(sentence).not.toMatch(/Google Analytics/);
+
+    // Analytics on: every sentence making the claim must carve out Google Analytics.
+    expect(sentencesWithClaim(true)).not.toHaveLength(0);
+    for (const sentence of sentencesWithClaim(true)) expect(sentence).toMatch(/^Apart from Google Analytics,/);
   });
 
   it("never mentions integrations the travel site doesn't have", () => {
