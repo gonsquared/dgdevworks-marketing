@@ -40,6 +40,10 @@ export interface PrivacyPolicyOptions {
 /** Full policy sections, in display order. */
 export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): PrivacySection[] {
   const email = business.contactEmail;
+  // The site's email address is a portfolio sample with no inbox behind it,
+  // so real privacy requests go through the portfolio author's own website
+  // (PORTFOLIO_CONTACT_URL, linked at the foot of the policy modal).
+  const contactRoute = "the contact section of the portfolio author's own website (linked below)";
 
   return [
     {
@@ -47,7 +51,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
       heading: "Who is responsible for your data",
       paragraphs: [
         `${business.brandName} is a portfolio project presented as a Philippine travel company. It isn't a licensed tour operator and doesn't take bookings.`,
-        `For any privacy question or request, email ${email}.`,
+        `The email address shown on this site (${email}) is a sample with no inbox behind it. For any privacy question or request, use ${contactRoute}.`,
       ],
     },
     {
@@ -56,7 +60,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
       paragraphs: ["Almost nothing. Specifically:"],
       items: [
         "Trip enquiry form: nothing. The form is a demonstration. What you type is checked in your browser and then cleared. It isn't sent to us or anyone else, and it isn't saved.",
-        "Email: if you email us directly, we receive your email address and whatever you include in the message.",
+        "Privacy requests: if you contact the portfolio author about your data, they receive your name, contact details and whatever you include in the message.",
         "Server logs: the hosting provider automatically processes standard request data (IP address, browser user agent, pages requested, timestamps) to deliver the site and protect it from abuse.",
         ...(analyticsEnabled
           ? [
@@ -72,7 +76,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
       id: "how-we-use-it",
       heading: "How and why we use it",
       paragraphs: [
-        "If you email us, we use your message only to reply. Server logs are used only to run and secure the site. We don't use anything for marketing, we don't add you to a mailing list, and we don't profile you.",
+        "If you contact the portfolio author about your data, your message is used only to answer it. Server logs are used only to run and secure the site. We don't use anything for marketing, we don't add you to a mailing list, and we don't profile you.",
         ...(analyticsEnabled
           ? [
               "Analytics data is used only in aggregate to improve the site. You can block analytics cookies in your browser or with Google's opt-out browser add-on.",
@@ -88,11 +92,13 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
       ],
       items: [
         "Vercel (Vercel Inc., United States): hosts the website and processes server logs.",
-        "Our email provider: stores email conversations if you write to us.",
         ...(analyticsEnabled ? ["Google (Google LLC, United States): provides Google Analytics."] : []),
       ],
       after: [
-        "Fonts and photos are served from this site itself, so loading a page doesn't contact any other company. The \"Get in touch\" buttons go to the portfolio author's own website, and the photo credits link to Wikimedia Commons and Creative Commons. Each of those sites has its own privacy policy.",
+        analyticsEnabled
+          ? "Fonts and photos are served from this site itself. Apart from Google Analytics, loading a page doesn't contact any other company."
+          : "Fonts and photos are served from this site itself, so loading a page doesn't contact any other company.",
+        "The \"Get in touch\" buttons go to the portfolio author's own website, and the photo credits link to Wikimedia Commons and Creative Commons. Each of those sites has its own privacy policy.",
       ],
     },
     {
@@ -107,7 +113,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
       heading: "How long we keep it",
       items: [
         "Enquiry form entries: never stored, so there's nothing to keep.",
-        "Emails: kept only as long as needed to reply, and deleted on request.",
+        "Privacy requests: kept only as long as needed to answer them, and deleted on request.",
         "Server logs: kept by the hosting provider for its standard, short retention period.",
       ],
     },
@@ -125,7 +131,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
         "withdraw any consent you've given, without affecting earlier processing.",
       ],
       after: [
-        `To make a request, email ${email}. We'll respond within 30 days.`,
+        `The site itself stores nothing about you, so there's normally nothing to request. If you do have a question, use ${contactRoute}.`,
         "You can also complain to a data protection authority: in the Philippines, the National Privacy Commission (privacy.gov.ph); in the EU/EEA, your local supervisory authority; in the UK, the Information Commissioner's Office.",
       ],
     },
@@ -144,7 +150,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
       id: "children",
       heading: "Children",
       paragraphs: [
-        "The site isn't directed at children under 16, and we don't knowingly collect their information. If you believe a child has emailed us personal information, tell us and we'll delete it.",
+        "The site isn't directed at children under 16, and we don't knowingly collect their information. If you believe a child has sent us personal information, tell us and we'll delete it.",
       ],
     },
     {

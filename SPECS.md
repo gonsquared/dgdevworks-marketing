@@ -1,7 +1,7 @@
 # Lakbay Kaagapay Site Specifications
 
-**Version:** 2.0
-**Date:** 2026-12-14
+**Version:** 2.1
+**Date:** 2026-12-18
 **Status:** Active. The site was pivoted from the DG DevWorks consultancy site to the Lakbay Kaagapay travel brand on branch `feat/lakbay-kaagapay-travel` (PR #18).
 **Author/Agent:** docs-agent
 
@@ -39,8 +39,8 @@ Versions 1.x of this document specified the DG DevWorks consultancy site (servic
 
 - light and dark themes
 - full SEO/AEO/GEO metadata, JSON-LD and per-route Open Graph images
-- licensed Wikimedia Commons photography, served as responsive WebP
-- a sitewide portfolio-disclosure modal
+- licensed Wikimedia Commons photography, served as responsive AVIF and WebP
+- a sitewide portfolio-disclosure modal, a privacy policy modal, and a notice on the sample email address
 
 ---
 
@@ -50,7 +50,7 @@ Versions 1.x of this document specified the DG DevWorks consultancy site (servic
 |---|---|---|
 | Showcase a production-quality travel site | Automated accessibility scan (axe) across all routes | 0 critical/serious violations |
 | Be discoverable by search and answer engines | Unique metadata, valid sitemap/robots, valid JSON-LD on every route | 0 duplicate titles or descriptions; default description ≤160 characters |
-| Load fast on phones | Photo weight on a phone-width viewport | Photos served from 640px WebP variants (about 0.7 MB for all 16, compared with 4.7 MB of source JPEGs) |
+| Load fast on phones | Photo weight on a phone-width viewport | Photos served from 640px variants (about 0.45 MB AVIF or 0.7 MB WebP for all 16, compared with 4.7 MB of source JPEGs) |
 | Be transparent that this is a portfolio | One-time disclosure modal; the enquiry form states nothing was sent | 1 disclosure per browsing session; 0 network requests from the form |
 | Demonstrate engineering discipline | Unit and E2E suites against the static export | All tests passing, none skipped |
 
@@ -84,7 +84,8 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | REQ-1.2.2 | The site SHALL load Figtree (body) and Big Shoulders (condensed display, optical-size axis) through `next/font/google`. | Must Have | Done. `tests/unit/typography/fonts.test.ts`. |
 | REQ-1.3.1 | The Nav, MobileNavPanel and Footer SHALL share one link list: Destinations, Tours, Travel guide, About, Contact. The nav SHALL show a "Get in touch" CTA that opens the portfolio author's contact section (`PORTFOLIO_CONTACT_URL`) in a new tab, an active-route indicator, and an accessible mobile dialog. | Must Have | Done. `src/lib/navLinks.ts`. |
 | REQ-1.4.1 | A sitewide `PortfolioDisclosureModal` SHALL open about 300ms after first load, once per browser session (`sessionStorage` key `lakbay-portfolio-disclosure-dismissed`, fail-open). It SHALL trap focus, inert the background, close on Esc, the close button or a backdrop click, and respect reduced motion. | Should Have | Done. `tests/e2e/portfolio-disclosure-modal.spec.ts`. |
-| REQ-1.4.2 | A `PrivacyPolicyModal`, with content from `src/data/privacy.ts`, SHALL open from the footer "Privacy" link on every page, from the link under the contact form, and from a `#privacy` URL hash. It SHALL describe only what the site does: the demo form sends nothing, there are no cookies, Google Analytics is mentioned only when `NEXT_PUBLIC_GA_ID` is set, and the site is hosted on Vercel. It SHALL use the same accessible dialog mechanics as the disclosure modal. | Should Have | Done. `tests/unit/components/PrivacyPolicyModal.test.tsx`, `tests/unit/data/privacy.test.ts`, `tests/e2e/privacy.spec.ts`. |
+| REQ-1.4.2 | A `PrivacyPolicyModal`, with content from `src/data/privacy.ts`, SHALL open from the footer "Privacy" link on every page, from the link under the contact form, and from a `#privacy` URL hash. It SHALL describe only what the site does: the demo form sends nothing, the site's email address is a sample with no inbox behind it (questions go to the portfolio author's own website), there are no cookies, Google Analytics is mentioned only when `NEXT_PUBLIC_GA_ID` is set, and the site is hosted on Vercel. It SHALL use the same accessible dialog mechanics as the disclosure modal. | Should Have | Done. `tests/unit/components/PrivacyPolicyModal.test.tsx`, `tests/unit/data/privacy.test.ts`, `tests/e2e/privacy.spec.ts`. |
+| REQ-1.4.3 | Every link to the sample contact email (`ContactEmailLink`: footer, `/contact`, privacy policy) SHALL stay a real `mailto:` anchor but, on click or middle-click, open a notice saying the address is a portfolio sample and what a live site would do. Back, Esc and a backdrop click SHALL close it; opened inside the privacy policy, Esc SHALL close only the notice. It SHALL use the shared `useModalDialog` mechanics. | Should Have | Done. `tests/unit/components/ContactEmailLink.test.tsx`, `tests/e2e/contact-email-notice.spec.ts`. |
 
 ### Epic 2: Content Data Layer
 
@@ -118,7 +119,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 
 | ID | Requirement | Priority | Notes |
 |---|---|---|---|
-| REQ-5.1.1 | The `/contact` form SHALL collect name, email and message (required), plus trip, travel window and travellers (optional). It SHALL validate on the client: required fields, email format, and length caps of name 100, message 3000 and travel window 100. Errors SHALL be shown per field and be accessible. | Must Have | Done. |
+| REQ-5.1.1 | The `/contact` form SHALL collect name, email and message (required), plus trip, travel window and travellers (optional). It SHALL validate on the client: required fields, email format, and length caps of name 100, email 200, message 3000 and travel window 100. Errors SHALL be shown per field and be accessible. | Must Have | Done. |
 | REQ-5.1.2 | A valid enquiry SHALL NOT be sent anywhere. The form SHALL show a polite live-region confirmation saying this is a portfolio demo and nothing was sent, then reset. | Must Have | Done in v2.0, which replaced the Discord webhook. `tests/unit/security/security.test.ts` asserts no source file makes a network request. |
 | REQ-5.1.3 | Opening `/contact?trip=<tour slug>` SHALL preselect that tour. The form SHALL read the query string with `useSearchParams` inside a `<Suspense>` boundary, so the static HTML is the unpreselected form. | Should Have | Done. |
 
@@ -127,7 +128,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | ID | Requirement | Priority | Notes |
 |---|---|---|---|
 | REQ-6.1.1 | Unit tests (Vitest) SHALL cover the data modules, components, `src/lib/*`, SEO, redirects, accessibility (`vitest-axe` on every page) and security checks. | Must Have | Done. |
-| REQ-6.1.2 | E2E tests (Playwright, against the built `out/`) SHALL cover navigation, theme, mobile nav, the disclosure modal, the enquiry form (validation, demo confirmation, tour preselection), SEO and axe. | Must Have | Done. |
+| REQ-6.1.2 | E2E tests (Playwright, against the built `out/`) SHALL cover navigation, theme, mobile nav, the disclosure modal, the privacy policy modal, the sample email notice, the enquiry form (validation, demo confirmation, tour preselection), responsive images, SEO and axe. | Must Have | Done. |
 | REQ-6.2.1 | The site SHALL deploy to Vercel as a static export, and the README SHALL document setup, env vars, scripts and open items. | Must Have | Done. |
 
 ---
@@ -136,7 +137,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 
 | Category | Requirement | Verification |
 |---|---|---|
-| Performance | Photos SHALL be served through `next/image` with a custom loader (`src/lib/imageLoader.ts`) that points each `srcset` candidate at pre-rendered 640, 1024 and 1600px WebP variants. `bun run images` (`scripts/optimize-images.mjs`) generates the variants. | `tests/unit/lib/imageLoader.test.ts` checks the mapping and that every variant exists. |
+| Performance | Photos SHALL be served through `next/image` with a custom loader (`src/lib/imageLoader.ts`) that points each `srcset` candidate at pre-rendered 640, 1024, 1280 and 1600px WebP variants; `src/components/ui/Photo.tsx` offers matching AVIF variants first through `<picture>`. `bun run images` (`scripts/optimize-images.mjs`) generates both formats. | `tests/unit/lib/imageLoader.test.ts` checks the mapping and that every variant exists. |
 | Performance | All content SHALL be inlined at build time, with no client data fetching. | Static export; security test bans `fetch`, XHR and `sendBeacon` in `src/`. |
 | Security / privacy | The site SHALL collect and transmit no visitor data. External links SHALL use `rel="noopener noreferrer"`. There SHALL be no open-redirect parameters. | `tests/unit/security/security.test.ts`. |
 | Accessibility | Every route SHALL have 0 critical or serious axe violations. Dialogs SHALL trap focus and restore it on close. Motion SHALL respect `prefers-reduced-motion`. | `tests/unit/accessibility/*`, `tests/e2e/accessibility.spec.ts`. |
@@ -154,7 +155,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | Styling | Tailwind CSS v4 with CSS custom-property tokens | Theme switching without restyling in JavaScript. |
 | Animation | Framer Motion | Dialog transitions, gated by `useReducedMotion()`. |
 | Fonts | Figtree and Big Shoulders through `next/font` | Self-hosted, with no layout shift. |
-| Images | Wikimedia Commons JPEG sources; WebP variants built with sharp; custom `next/image` loader | Responsive images without a server-side optimizer. JPEGs stay the source for OG cards and JSON-LD. |
+| Images | Wikimedia Commons JPEG sources; AVIF and WebP variants built with sharp; custom `next/image` loader and `<picture>` | Responsive images without a server-side optimizer. JPEGs stay the source for OG cards and JSON-LD. |
 | Testing | Vitest, React Testing Library, vitest-axe; Playwright with axe-core | Unit and live-browser coverage against the production build. |
 | Hosting | Vercel (static); redirects in `vercel.json` | No server runtime. |
 
@@ -195,7 +196,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | Static export | The Next.js build mode (`output: 'export'`) that pre-renders every route to HTML, so no server is needed. |
 | Lakbay Kaagapay | Filipino for "journey companion", the fictional brand. |
 | Portfolio disclosure modal | The once-per-session dialog that says the site is a portfolio project. |
-| Image variant | A pre-rendered WebP copy of a photo at 640, 1024 or 1600px wide, chosen by the custom image loader. |
+| Image variant | A pre-rendered AVIF or WebP copy of a photo at 640, 1024, 1280 or 1600px wide, chosen by the custom image loader and `<picture>`. |
 | AEO / GEO | Answer and Generative Engine Optimization: structuring content and JSON-LD so that answer engines and LLMs can cite the site. |
 | Fail open | Defaulting to the more visible behaviour (showing the modal) when `sessionStorage` throws. |
 
@@ -208,3 +209,4 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | 1.0 | 2026-08-19 | docs-agent | Initial specification of the DG DevWorks consultancy site. |
 | 1.1 | 2026-08-20 | docs-agent | Reconciled heading-font requirements with the shipped stack. |
 | 2.0 | 2026-12-14 | docs-agent | Rewritten for the Lakbay Kaagapay travel pivot. The Discord webhook and booking URL are removed, and the enquiry form is now a demo that sends nothing. Added the responsive WebP image pipeline, tour preselection on `/contact`, the redirects for retired routes, and the 160-character default meta description. |
+| 2.1 | 2026-12-18 | docs-agent | Sanity pass against the code. Added REQ-1.4.3 (sample email notice), the AVIF variants and 1280px width, the email length cap, and the newer E2E coverage. The privacy requirement now records that the email address has no inbox. |
