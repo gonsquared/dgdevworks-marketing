@@ -24,3 +24,15 @@ describe("vercel.json serves social cards as PNG", () => {
     expect(rule!.headers).toContainEqual({ key: "Content-Type", value: "image/png" });
   });
 });
+
+describe("vercel.json caches photos between visits", () => {
+  it("/images/* is cacheable for a week with background revalidation", () => {
+    const rule = (vercel.headers ?? []).find((r) => r.source === "/images/(.*)");
+    const cacheControl = rule?.headers.find((h) => h.key === "Cache-Control")?.value ?? "";
+    // Filenames aren't content-hashed, so no `immutable` / year-long max-age:
+    // a replaced photo must still reach returning visitors within a week.
+    expect(cacheControl).toMatch(/\bmax-age=604800\b/);
+    expect(cacheControl).toMatch(/stale-while-revalidate=\d+/);
+    expect(cacheControl).not.toMatch(/immutable/);
+  });
+});
