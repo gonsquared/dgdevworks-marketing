@@ -184,8 +184,7 @@ export function PortfolioDisclosureModal() {
                 {copy.secondaryCtaLabel}
               </Button>
               <Button variant="solid" size="md" href={copy.primaryCtaHref} external onClick={dismiss}>
-                {copy.primaryCtaLabel}{" "}
-                <span className="sr-only">(opens in new tab)</span>
+                {copy.primaryCtaLabel}
               </Button>
             </div>
           </motion.div>

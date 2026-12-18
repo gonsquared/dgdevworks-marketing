@@ -153,8 +153,7 @@ export function MobileNavPanel({ open, onClose, triggerRef }: MobileNavPanelProp
 
           <div className="flex flex-col gap-3 border-t border-border px-8 py-6">
             <Button href={PORTFOLIO_CONTACT_URL} external variant="solid" size="lg" onClick={onClose}>
-              Get in Touch{" "}
-              <span className="sr-only">(opens in new tab)</span>
+              Get in touch
             </Button>
           </div>
         </motion.div>

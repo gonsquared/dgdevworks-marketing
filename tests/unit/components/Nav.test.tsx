@@ -22,9 +22,9 @@ describe("Nav", () => {
     }
   });
 
-  it("renders a persistent 'Get in Touch' button opening the portfolio author's contact section in a new tab", () => {
+  it("renders a persistent 'Get in touch' button opening the portfolio author's contact section in a new tab", () => {
     render(<Nav />);
-    const cta = screen.getByRole("link", { name: "Get in Touch (opens in new tab)" });
+    const cta = screen.getByRole("link", { name: "Get in touch (opens in new tab)" });
     expect(cta).toHaveAttribute("href", "https://www.dgdevworks.com/#contact");
     // New tab, without giving the opened page a handle on this one.
     expect(cta).toHaveAttribute("target", "_blank");

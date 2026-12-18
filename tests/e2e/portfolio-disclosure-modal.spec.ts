@@ -84,9 +84,9 @@ test.describe("PortfolioDisclosureModal", () => {
     // entirely, so the role query below must find nothing while inert —
     // proving the background is genuinely unreachable, not just visually
     // covered by the backdrop.
-    // Scoped to the header: the modal's own "Get in touch" link would match
-    // the nav's "Get in Touch" by name (Playwright name matching ignores case).
-    await expect(page.locator("#site-header-content").getByRole("link", { name: "Get in Touch" })).toHaveCount(0);
+    // Scoped to the header: the modal's own "Get in touch" link has the
+    // same name as the nav's, so an unscoped query would find it.
+    await expect(page.locator("#site-header-content").getByRole("link", { name: "Get in touch" })).toHaveCount(0);
 
     await dialog.getByRole("button", { name: "Close portfolio notice" }).click();
     await expect(dialog).toBeHidden();
@@ -95,7 +95,7 @@ test.describe("PortfolioDisclosureModal", () => {
       const el = page.locator(`#${id}`);
       await expect(el).not.toHaveAttribute("aria-hidden", "true");
     }
-    await expect(page.locator("#site-header-content").getByRole("link", { name: "Get in Touch" })).toBeVisible();
+    await expect(page.locator("#site-header-content").getByRole("link", { name: "Get in touch" })).toBeVisible();
   });
 
   test("'Get in touch' CTA opens the portfolio author's contact section in a new tab and dismisses the notice", async ({

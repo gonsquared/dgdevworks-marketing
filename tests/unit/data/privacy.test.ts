@@ -17,6 +17,19 @@ const POLICY_NAMED_HOSTS: Record<string, string> = {
   "www.dgdevworks.com": "the portfolio author's own website",
 };
 
+/**
+ * Hosts that appear in src/ but are never links a visitor follows, with why
+ * the policy doesn't list them as "sites we link to".
+ */
+const NON_LINK_HOSTS: Record<string, "vocabulary" | "own-site" | "analytics"> = {
+  // JSON-LD "@context"/"@type" identifiers; never fetched.
+  "schema.org": "vocabulary",
+  // This site's own production domain (canonical URLs, sitemap).
+  "marketing.dgdevworks.com": "own-site",
+  // Google Analytics loader; disclosed in the policy whenever analytics is on.
+  "www.googletagmanager.com": "analytics",
+};
+
 function allText(analyticsEnabled: boolean) {
   return getPrivacySections({ analyticsEnabled })
     .flatMap((s) => [s.heading, ...(s.paragraphs ?? []), ...(s.items ?? []), ...(s.after ?? [])])
@@ -85,16 +98,23 @@ describe("src/data/privacy.ts", () => {
     }
   });
 
-  it("has no hard-coded outbound links in components or pages that the policy doesn't cover", () => {
+  it("every external URL anywhere in src/ is either named in the policy or a known non-link", () => {
+    // Catches URLs in constants and data files, not just literal hrefs: an
+    // outbound link added anywhere fails here until the policy covers it.
     const srcDir = path.resolve(__dirname, "../../../src");
-    const files = readdirSync(srcDir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx"));
+    const files = readdirSync(srcDir, { recursive: true, encoding: "utf8" }).filter((f) => /\.(ts|tsx)$/.test(f));
+    const found = new Map<string, string>();
     for (const file of files) {
       const source = readFileSync(path.join(srcDir, file), "utf8");
-      for (const [, url] of source.matchAll(/href=\{?["'`](https?:\/\/[^"'`]+)/g)) {
-        expect(POLICY_NAMED_HOSTS, `${file} links to ${url}, which the privacy policy doesn't name`).toHaveProperty([
-          new URL(url).hostname,
-        ]);
-      }
+      for (const [url] of source.matchAll(/https?:\/\/[a-zA-Z0-9.-]+/g)) found.set(new URL(url).hostname, file);
+    }
+    expect(found.size, "the scan found no URLs at all; check the regex").toBeGreaterThan(0);
+    const analyticsText = allText(true);
+    for (const [host, file] of found) {
+      if (host in POLICY_NAMED_HOSTS) continue;
+      const reason = NON_LINK_HOSTS[host];
+      expect(reason, `${file} references ${host}: name it in the privacy policy or add it to NON_LINK_HOSTS`).toBeDefined();
+      if (reason === "analytics") expect(analyticsText).toContain("Google Analytics");
     }
   });
 });

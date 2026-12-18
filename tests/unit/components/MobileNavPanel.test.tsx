@@ -67,11 +67,11 @@ describe("MobileNavPanel", () => {
     expect(screen.getByRole("button", { name: "trigger" })).toHaveFocus();
   });
 
-  it("repeats every nav link plus the 'Get in Touch' CTA", () => {
+  it("repeats every nav link plus the 'Get in touch' CTA", () => {
     render(<Harness open onClose={() => {}} />);
     const nav = screen.getByRole("navigation", { name: "Mobile" });
     expect(nav.querySelectorAll("a")).toHaveLength(navLinks.length);
-    const cta = screen.getByRole("link", { name: "Get in Touch (opens in new tab)" });
+    const cta = screen.getByRole("link", { name: "Get in touch (opens in new tab)" });
     expect(cta).toHaveAttribute("href", "https://www.dgdevworks.com/#contact");
     expect(cta).toHaveAttribute("target", "_blank");
     expect(cta).toHaveAttribute("rel", "noopener noreferrer");
@@ -85,7 +85,7 @@ describe("MobileNavPanel", () => {
   it("traps Tab focus inside the panel: Tab from the last focusable element wraps to the first", async () => {
     render(<Harness open onClose={() => {}} />);
     const closeButton = screen.getByRole("button", { name: "Close navigation menu" });
-    const sendMessageLink = screen.getByRole("link", { name: "Get in Touch (opens in new tab)" });
+    const sendMessageLink = screen.getByRole("link", { name: "Get in touch (opens in new tab)" });
 
     sendMessageLink.focus();
     expect(sendMessageLink).toHaveFocus();

@@ -13,7 +13,7 @@ import { PORTFOLIO_CONTACT_URL } from "@/data/portfolioDisclosure";
 
 /**
  * Sticky global nav: Logotype, desktop link list with an accent underline,
- * ThemeToggle, persistent "Get in Touch" button (opens the portfolio
+ * ThemeToggle, persistent "Get in touch" button (opens the portfolio
  * author's contact section in a new tab), and a mobile hamburger
  * that opens the full-height MobileNavPanel dialog. Rendered once in the
  * root layout so it appears on every route.
@@ -99,8 +99,7 @@ export function Nav() {
           {/* Wrapper owns visibility: Button's own inline-flex would override `hidden`. */}
           <span className="hidden sm:inline-flex">
             <Button href={PORTFOLIO_CONTACT_URL} external size="sm">
-              Get in Touch{" "}
-              <span className="sr-only">(opens in new tab)</span>
+              Get in touch
             </Button>
           </span>
           <button
