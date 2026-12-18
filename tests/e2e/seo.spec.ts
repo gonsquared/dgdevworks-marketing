@@ -68,6 +68,26 @@ test.describe("SEO: robots.txt", () => {
   });
 });
 
+test.describe("AEO: llms.txt and answer-engine crawlers", () => {
+  test("/llms.txt is served and links every destination and tour", async ({ request }) => {
+    const response = await request.get("/llms.txt");
+    expect(response.status()).toBe(200);
+    const body = await response.text();
+    expect(body.startsWith("# Lakbay Kaagapay")).toBe(true);
+    expect(body).toContain("not a licensed tour operator");
+    for (const route of [...DESTINATION_ROUTES, ...TOUR_ROUTES]) {
+      expect(body, `llms.txt missing ${route}`).toContain(`${route})`);
+    }
+  });
+
+  test("robots.txt names the answer-engine crawlers", async ({ request }) => {
+    const body = await (await request.get("/robots.txt")).text();
+    for (const bot of ["OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]) {
+      expect(body).toMatch(new RegExp(`User-agent:\\s*${bot}`, "i"));
+    }
+  });
+});
+
 test.describe("SEO: per-route metadata uniqueness", () => {
   test("no two routes share an identical <title> or meta description", async ({ page }) => {
     const titles = new Map<string, string>();
@@ -137,8 +157,8 @@ test.describe("SEO: JSON-LD structured data", () => {
     }
   });
 
-  test("FAQPage JSON-LD on /travel-guide and /contact matches the visible FAQ content", async ({ page }) => {
-    for (const route of ["/travel-guide", "/contact"]) {
+  test("FAQPage JSON-LD matches the visible FAQ and quick answers", async ({ page }) => {
+    for (const route of ["/", "/travel-guide", "/contact", ...DESTINATION_ROUTES, ...TOUR_ROUTES]) {
       await page.goto(route);
       const faqBlock = (await jsonLdBlocks(page)).find((b) => b["@type"] === "FAQPage");
       expect(faqBlock, `${route} missing FAQPage JSON-LD`).toBeTruthy();

@@ -8,12 +8,16 @@ import { ClosingBand } from "@/components/travel/ClosingBand";
 import { months, seasonLabels } from "@/data/seasons";
 import { guideSections } from "@/data/travelGuide";
 import { travelFaq } from "@/data/faq";
-import { buildMetadata, faqPageJsonLd } from "@/lib/seo";
+import { formatReviewedDate } from "@/data/brandBrief";
+import { buildMetadata, faqPageJsonLd, webPageJsonLd } from "@/lib/seo";
+
+const GUIDE_TITLE = "Philippines travel guide";
+const GUIDE_DESCRIPTION =
+  "Before a Philippine trip: visa-free entry and eTravel, cash and cards, getting between islands, the best month for each region, and festivals.";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Philippines travel guide",
-  description:
-    "Before a Philippine trip: visa-free entry and eTravel, cash and cards, getting between islands, the best month for each region, and festivals.",
+  title: GUIDE_TITLE,
+  description: GUIDE_DESCRIPTION,
   path: "/travel-guide",
 });
 
@@ -21,13 +25,22 @@ export default function TravelGuidePage() {
   return (
     <>
       <JsonLd data={faqPageJsonLd(travelFaq)} />
+      <JsonLd
+        data={webPageJsonLd({
+          name: GUIDE_TITLE,
+          description: GUIDE_DESCRIPTION,
+          path: "/travel-guide",
+          speakable: ["[data-speakable]"],
+        })}
+      />
 
       <Section size="loose" rule="bottom">
         <h1 className="heading-display max-w-3xl">The practical bits, sorted</h1>
-        <p className="text-body-lead text-text-secondary mt-6">
+        <p className="text-body-lead text-text-secondary mt-6" data-speakable="">
           Entry rules, money, monsoons and manners. Here&apos;s what we tell every traveller before they
           land, whether it&apos;s their first trip or they&apos;re a balikbayan coming home.
         </p>
+        <p className="text-small text-text-tertiary mt-4">Last reviewed {formatReviewedDate()}</p>
         <nav aria-label="On this page" className="mt-10">
           <ul className="flex flex-wrap gap-3">
             {[{ id: "when-to-go", title: "When to go" }, ...guideSections, { id: "faq", title: "Questions" }].map(

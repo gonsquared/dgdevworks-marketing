@@ -10,7 +10,9 @@ import { ClosingBand } from "@/components/travel/ClosingBand";
 import { destinations, getDestinationBySlug } from "@/data/destinations";
 import { getToursForDestination } from "@/data/tours";
 import { photos } from "@/data/photos";
-import { breadcrumbJsonLd, buildMetadata, destinationJsonLd } from "@/lib/seo";
+import { QuickAnswers } from "@/components/QuickAnswers";
+import { destinationAnswers } from "@/lib/aeo";
+import { breadcrumbJsonLd, buildMetadata, destinationJsonLd, faqPageJsonLd, webPageJsonLd } from "@/lib/seo";
 
 interface DestinationPageParams {
   slug: string;
@@ -58,10 +60,20 @@ export default async function DestinationPage({ params }: { params: Promise<Dest
     (other) => other.islandGroup === destination.islandGroup && other.slug !== destination.slug
   );
   const featurePhoto = destination.secondaryPhoto ?? destination.photo;
+  const answers = destinationAnswers(destination);
 
   return (
     <>
       <JsonLd data={destinationJsonLd(destination)} />
+      <JsonLd data={faqPageJsonLd(answers)} />
+      <JsonLd
+        data={webPageJsonLd({
+          name: `${destination.name} travel guide`,
+          description: destination.tagline,
+          path: `/destinations/${destination.slug}`,
+          speakable: ["[data-speakable]"],
+        })}
+      />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Destinations", path: "/destinations" },
@@ -91,7 +103,11 @@ export default async function DestinationPage({ params }: { params: Promise<Dest
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             {destination.intro.map((paragraph, index) => (
-              <p key={index} className="text-body-lead text-text-secondary mb-6 last:mb-0">
+              <p
+                key={index}
+                className="text-body-lead text-text-secondary mb-6 last:mb-0"
+                data-speakable={index === 0 ? "" : undefined}
+              >
                 {paragraph}
               </p>
             ))}
@@ -159,6 +175,12 @@ export default async function DestinationPage({ params }: { params: Promise<Dest
           </figure>
         </div>
       </Section>
+
+      <QuickAnswers
+        items={answers}
+        heading={`${destination.name}: quick answers`}
+        intro={`The questions travellers ask most about ${destination.name}, answered by our trip planners.`}
+      />
 
       {relatedTours.length > 0 && (
         <Section rule="top" aria-labelledby="tours-heading">

@@ -9,7 +9,16 @@ import { JsonLd } from "@/components/JsonLd";
 import { ClosingBand } from "@/components/travel/ClosingBand";
 import { formatPeso, getTourBySlug, tours } from "@/data/tours";
 import { getDestinationBySlug } from "@/data/destinations";
-import { breadcrumbJsonLd, buildMetadata, tourJsonLd, tourMetaDescription } from "@/lib/seo";
+import { QuickAnswers } from "@/components/QuickAnswers";
+import { tourAnswers } from "@/lib/aeo";
+import {
+  breadcrumbJsonLd,
+  buildMetadata,
+  faqPageJsonLd,
+  tourJsonLd,
+  tourMetaDescription,
+  webPageJsonLd,
+} from "@/lib/seo";
 
 interface TourPageParams {
   slug: string;
@@ -57,9 +66,20 @@ export default async function TourPage({ params }: { params: Promise<TourPagePar
     { label: "Ends", value: tour.endsIn },
   ];
 
+  const answers = tourAnswers(tour);
+
   return (
     <>
       <JsonLd data={tourJsonLd(tour)} />
+      <JsonLd data={faqPageJsonLd(answers)} />
+      <JsonLd
+        data={webPageJsonLd({
+          name: `${tour.title}: ${tour.days}-day tour`,
+          description: tourMetaDescription(tour),
+          path: `/tours/${tour.slug}`,
+          speakable: ["[data-speakable]"],
+        })}
+      />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Tours", path: "/tours" },
@@ -85,7 +105,9 @@ export default async function TourPage({ params }: { params: Promise<TourPagePar
         <BackLink href="/tours" label="All tours" />
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="text-body-lead text-text-secondary">{tour.summary}</p>
+            <p className="text-body-lead text-text-secondary" data-speakable="">
+              {tour.summary}
+            </p>
 
             <h2 className="heading-h2 mt-14">Day by day</h2>
             <ol className="mt-8">
@@ -164,6 +186,12 @@ export default async function TourPage({ params }: { params: Promise<TourPagePar
           </div>
         </div>
       </Section>
+
+      <QuickAnswers
+        items={answers}
+        heading="Before you book"
+        intro={`Price, length, timing and fit for ${tour.title}, in one place.`}
+      />
 
       <Section rule="top" size="tight" aria-labelledby="guides-heading">
         <h2 id="guides-heading" className="heading-h3">
