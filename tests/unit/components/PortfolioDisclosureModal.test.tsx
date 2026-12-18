@@ -79,8 +79,9 @@ describe("PortfolioDisclosureModal", () => {
     expect(withinDialog.getByRole("button", { name: copy.closeButtonAriaLabel })).toBeInTheDocument();
 
     const cta = withinDialog.getByRole("link", { name: copy.primaryCtaLabel });
-    expect(cta).toHaveAttribute("href", "/contact");
-    // Security: plain internal href, no query-string tracking/redirect params.
+    expect(cta).toHaveAttribute("href", "https://www.dgdevworks.com/#contact");
+    // Security: fixed https URL, no query-string tracking/redirect params.
+    expect(cta.getAttribute("href")).toMatch(/^https:\/\//);
     expect(cta.getAttribute("href")).not.toMatch(/[?&]/);
   });
 

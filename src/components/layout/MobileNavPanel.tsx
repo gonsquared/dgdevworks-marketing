@@ -7,6 +7,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { navLinks } from "@/lib/navLinks";
 import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/Button";
+import { PORTFOLIO_CONTACT_URL } from "@/data/portfolioDisclosure";
 
 export interface MobileNavPanelProps {
   open: boolean;
@@ -151,8 +152,8 @@ export function MobileNavPanel({ open, onClose, triggerRef }: MobileNavPanelProp
           </nav>
 
           <div className="flex flex-col gap-3 border-t border-border px-8 py-6">
-            <Button href="/contact" variant="solid" size="lg" onClick={onClose}>
-              Plan my trip
+            <Button href={PORTFOLIO_CONTACT_URL} variant="solid" size="lg" onClick={onClose}>
+              Get in Touch
             </Button>
           </div>
         </motion.div>

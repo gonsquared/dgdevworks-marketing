@@ -39,13 +39,16 @@ test.describe("Mobile nav", () => {
     expect(box?.height ?? 0).toBeLessThan(40);
   });
 
-  test("mobile panel repeats every nav link and the 'Plan my trip' CTA", async ({ page }) => {
+  test("mobile panel repeats every nav link and the 'Get in Touch' CTA", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Open navigation menu" }).click();
     const dialog = page.getByRole("dialog", { name: "Site navigation" });
     for (const label of ["Destinations", "Tours", "Travel guide", "About", "Contact"]) {
       await expect(dialog.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
-    await expect(dialog.getByRole("link", { name: "Plan my trip" })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "Get in Touch" })).toHaveAttribute(
+      "href",
+      "https://www.dgdevworks.com/#contact"
+    );
   });
 });

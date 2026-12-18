@@ -84,7 +84,9 @@ test.describe("PortfolioDisclosureModal", () => {
     // entirely, so the role query below must find nothing while inert —
     // proving the background is genuinely unreachable, not just visually
     // covered by the backdrop.
-    await expect(page.getByRole("link", { name: "Plan my trip" })).toHaveCount(0);
+    // Scoped to the header: the modal's own "Get in touch" link would match
+    // the nav's "Get in Touch" by name (Playwright name matching ignores case).
+    await expect(page.locator("#site-header-content").getByRole("link", { name: "Get in Touch" })).toHaveCount(0);
 
     await dialog.getByRole("button", { name: "Close portfolio notice" }).click();
     await expect(dialog).toBeHidden();
@@ -93,17 +95,31 @@ test.describe("PortfolioDisclosureModal", () => {
       const el = page.locator(`#${id}`);
       await expect(el).not.toHaveAttribute("aria-hidden", "true");
     }
-    await expect(page.getByRole("link", { name: "Plan my trip" }).first()).toBeVisible();
+    await expect(page.locator("#site-header-content").getByRole("link", { name: "Get in Touch" })).toBeVisible();
   });
 
-  test("'Get in touch' CTA dismisses the modal and navigates to /contact", async ({ page }) => {
+  test("'Get in touch' CTA dismisses the notice and goes to the portfolio author's contact section", async ({
+    page,
+  }) => {
+    // Never hit the real site from tests: answer the external page locally.
+    await page.route("https://www.dgdevworks.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: "<title>stub</title>" })
+    );
     await page.goto("/");
     const dialog = page.getByRole("dialog", { name: HEADING });
     await expect(dialog).toBeVisible();
 
     await dialog.getByRole("link", { name: "Get in touch" }).click();
-    await expect(page).toHaveURL(/\/contact$/);
-    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL("https://www.dgdevworks.com/#contact");
+
+    // The click also dismissed the notice for the session: coming back
+    // to the travel site doesn't reopen it.
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // The notice opens ~300ms after mount when not dismissed; wait past that
+    // so this assertion can't pass just because it ran too early.
+    await page.waitForTimeout(1000);
+    await expect(page.getByRole("dialog", { name: HEADING })).toHaveCount(0);
   });
 
   test("dismissal persists across subsequent in-session navigation (no reappearance)", async ({ page }) => {

@@ -22,9 +22,12 @@ describe("Nav", () => {
     }
   });
 
-  it("renders a persistent 'Plan my trip' button linking to /contact", () => {
+  it("renders a persistent 'Get in Touch' button linking to the portfolio author's contact section", () => {
     render(<Nav />);
-    expect(screen.getByRole("link", { name: "Plan my trip" })).toHaveAttribute("href", "/contact");
+    const cta = screen.getByRole("link", { name: "Get in Touch" });
+    expect(cta).toHaveAttribute("href", "https://www.dgdevworks.com/#contact");
+    // Same tab: it's the site's main contact route, not a side reference.
+    expect(cta).not.toHaveAttribute("target");
   });
 
   it("marks the active route with aria-current=page", () => {

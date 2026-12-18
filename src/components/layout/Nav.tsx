@@ -9,10 +9,12 @@ import { ThemeToggle } from "./ThemeToggle";
 import { MobileNavPanel } from "./MobileNavPanel";
 import { Button } from "@/components/ui/Button";
 import { navLinks } from "@/lib/navLinks";
+import { PORTFOLIO_CONTACT_URL } from "@/data/portfolioDisclosure";
 
 /**
  * Sticky global nav: Logotype, desktop link list with an accent underline,
- * ThemeToggle, persistent "Plan my trip" button, and a mobile hamburger
+ * ThemeToggle, persistent "Get in Touch" button (to the portfolio author's
+ * contact section), and a mobile hamburger
  * that opens the full-height MobileNavPanel dialog. Rendered once in the
  * root layout so it appears on every route.
  */
@@ -96,8 +98,8 @@ export function Nav() {
           <ThemeToggle className="hidden md:inline-flex" />
           {/* Wrapper owns visibility: Button's own inline-flex would override `hidden`. */}
           <span className="hidden sm:inline-flex">
-            <Button href="/contact" size="sm">
-              Plan my trip
+            <Button href={PORTFOLIO_CONTACT_URL} size="sm">
+              Get in Touch
             </Button>
           </span>
           <button

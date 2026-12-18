@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { business } from "@/data/business";
 import { licenseUrls, photos } from "@/data/photos";
+import { PORTFOLIO_CONTACT_URL } from "@/data/portfolioDisclosure";
 
 /**
  * Every site the pages link out to, and the name the policy's "Who we share
@@ -13,6 +14,7 @@ import { licenseUrls, photos } from "@/data/photos";
 const POLICY_NAMED_HOSTS: Record<string, string> = {
   "commons.wikimedia.org": "Wikimedia Commons",
   "creativecommons.org": "Creative Commons",
+  "www.dgdevworks.com": "the portfolio author's own website",
 };
 
 function allText(analyticsEnabled: boolean) {
@@ -66,9 +68,13 @@ describe("src/data/privacy.ts", () => {
     expect(formatPrivacyDate("2026-12-14")).toMatch(/December 14, 2026|14 December 2026/);
   });
 
-  it("names every site the credits page links to", () => {
+  it("names every site the pages link to (photo credits, licenses, the contact CTA)", () => {
     const hosts = new Set(
-      [...Object.values(photos).map((photo) => photo.credit.sourceUrl), ...Object.values(licenseUrls)].map(
+      [
+        ...Object.values(photos).map((photo) => photo.credit.sourceUrl),
+        ...Object.values(licenseUrls),
+        PORTFOLIO_CONTACT_URL,
+      ].map(
         (url) => new URL(url).hostname
       )
     );
