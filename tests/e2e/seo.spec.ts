@@ -149,6 +149,21 @@ test.describe("SEO: JSON-LD structured data", () => {
 });
 
 test.describe("SEO: Open Graph images", () => {
+  test("every route points og:image and twitter:image at its own social card", async ({ page }) => {
+    const ownCard = new Set([...DESTINATION_ROUTES, ...TOUR_ROUTES]);
+    for (const route of ALL_ROUTES) {
+      await page.goto(route);
+      const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+      const twitter = await page.locator('meta[name="twitter:image"]').getAttribute("content");
+      expect(og, `${route} missing og:image`).toBeTruthy();
+      expect(twitter, `${route} og:image and twitter:image differ`).toBe(og);
+      // Detail pages must keep their own card: buildMetadata's `image` overrides
+      // the segment's opengraph-image file, so forgetting it falls back silently.
+      const expected = ownCard.has(route) ? `${route}/opengraph-image` : "/opengraph-image";
+      expect(new URL(og!).pathname, `${route} og:image points at the wrong card`).toBe(expected);
+    }
+  });
+
   test("root and every dynamic route's opengraph-image responds with an image", async ({ request }) => {
     const paths = [
       "/opengraph-image",

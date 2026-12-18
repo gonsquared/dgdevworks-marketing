@@ -151,7 +151,7 @@ Deployment target is **Vercel**, configured via `vercel.json`:
 
 Steps to deploy:
 
-1. Set all required environment variables (see [Environment Variables](#environment-variables)) in the Vercel project settings — do not rely on the code-level placeholder defaults for production.
+1. Set environment variables (see [Environment Variables](#environment-variables)) in the Vercel project settings as **Config** (not Secret) variables. `NEXT_PUBLIC_SITE_URL` can be left unset: the code default is the production domain. Override it only for another deployment.
 2. Push/merge to the branch connected to the Vercel project, or run `vercel --prod` from a machine with Vercel CLI access.
 3. Vercel runs `bun install --frozen-lockfile` then `bun run build`, and serves the static `out/` directory.
 

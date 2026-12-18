@@ -4,7 +4,9 @@ import { ImageResponse } from "next/og";
 import { photos } from "@/data/photos";
 import type { PhotoKey } from "@/data/types";
 
-export const OG_SIZE = { width: 1200, height: 630 };
+import { OG_SIZE } from "./ogSize";
+
+export { OG_SIZE };
 
 /** Reads a site photo from /public at build time and inlines it as a data URL for Satori. */
 async function photoDataUrl(name: PhotoKey): Promise<string> {

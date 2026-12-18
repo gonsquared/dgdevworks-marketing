@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSiteUrl } from "./env";
+import { OG_SIZE } from "./ogSize";
 import { business } from "@/data/business";
 import { photos } from "@/data/photos";
 import { formatPeso } from "@/data/tours";
@@ -33,8 +34,10 @@ export function buildMetadata({ title, description, path, image = DEFAULT_SOCIAL
   const siteUrl = getSiteUrl();
   const url = `${siteUrl}${path}`;
   const fullTitle = `${title} | ${business.brandName}`;
-  // Width/height match OG_SIZE in ./ogCard (not imported: it pulls in node:fs and next/og).
-  const socialImage = { url: image.path, width: 1200, height: 630, alt: image.alt };
+  // Plain path, no content hash: unlike file-based metadata, a redesigned card
+  // keeps its URL, so re-scrape it in the Facebook/X/LinkedIn debuggers after
+  // changing src/lib/ogCard.tsx or social previews may show the old card.
+  const socialImage = { url: image.path, ...OG_SIZE, alt: image.alt };
 
   return {
     // `absolute` bypasses the root layout's title template (which already
