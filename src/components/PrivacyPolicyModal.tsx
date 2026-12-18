@@ -197,7 +197,7 @@ export interface PrivacyPolicyLinkProps {
   className?: string;
   /**
    * Also open when the URL hash is #privacy, so the policy stays linkable
-   * (e.g. lakbaykaagapay.ph/#privacy). Enable on exactly one sitewide instance
+   * (e.g. marketing.dgdevworks.com/#privacy). Enable on exactly one sitewide instance
    * (the footer) so the hash never opens two dialogs.
    */
   openOnHash?: boolean;
