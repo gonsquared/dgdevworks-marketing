@@ -3,7 +3,8 @@ import type { PortfolioDisclosureCopy } from "./types";
 /**
  * The portfolio author's real contact section. This travel site's own
  * /contact page is a demo form that sends nothing, so the navbar's
- * "Get in Touch" button and the portfolio notice's CTA both go here.
+ * "Get in Touch" button and the portfolio notice's CTA both go here, in a
+ * new tab so the travel site stays open.
  * Any outbound host added here must also be named in the privacy policy
  * (enforced by tests/unit/data/privacy.test.ts).
  */

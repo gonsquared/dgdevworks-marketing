@@ -69,7 +69,7 @@ describe("PortfolioDisclosureModal", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("renders the disclosure copy and a working /contact CTA", async () => {
+  it("renders the disclosure copy and a CTA that opens the portfolio contact section in a new tab", async () => {
     renderWithLayoutSiblings();
     const dialog = await findDialog();
     const withinDialog = within(dialog);
@@ -78,10 +78,12 @@ describe("PortfolioDisclosureModal", () => {
     expect(withinDialog.getByText(copy.body)).toBeInTheDocument();
     expect(withinDialog.getByRole("button", { name: copy.closeButtonAriaLabel })).toBeInTheDocument();
 
-    const cta = withinDialog.getByRole("link", { name: copy.primaryCtaLabel });
+    const cta = withinDialog.getByRole("link", { name: `${copy.primaryCtaLabel} (opens in new tab)` });
     expect(cta).toHaveAttribute("href", "https://www.dgdevworks.com/#contact");
     // Security: fixed https URL, no query-string tracking/redirect params.
     expect(cta.getAttribute("href")).toMatch(/^https:\/\//);
+    expect(cta).toHaveAttribute("target", "_blank");
+    expect(cta).toHaveAttribute("rel", "noopener noreferrer");
     expect(cta.getAttribute("href")).not.toMatch(/[?&]/);
   });
 
@@ -152,7 +154,7 @@ describe("PortfolioDisclosureModal", () => {
     // manual re-focus onto the last element can't be clobbered by it.
     const dialog = await findDialog();
     const closeButton = within(dialog).getByRole("button", { name: copy.closeButtonAriaLabel });
-    const primaryCta = within(dialog).getByRole("link", { name: copy.primaryCtaLabel });
+    const primaryCta = within(dialog).getByRole("link", { name: `${copy.primaryCtaLabel} (opens in new tab)` });
 
     primaryCta.focus();
     expect(primaryCta).toHaveFocus();

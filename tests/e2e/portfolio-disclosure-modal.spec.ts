@@ -98,28 +98,28 @@ test.describe("PortfolioDisclosureModal", () => {
     await expect(page.locator("#site-header-content").getByRole("link", { name: "Get in Touch" })).toBeVisible();
   });
 
-  test("'Get in touch' CTA dismisses the notice and goes to the portfolio author's contact section", async ({
+  test("'Get in touch' CTA opens the portfolio author's contact section in a new tab and dismisses the notice", async ({
     page,
+    context,
   }) => {
     // Never hit the real site from tests: answer the external page locally.
-    await page.route("https://www.dgdevworks.com/**", (route) =>
+    await context.route("https://www.dgdevworks.com/**", (route) =>
       route.fulfill({ status: 200, contentType: "text/html", body: "<title>stub</title>" })
     );
     await page.goto("/");
     const dialog = page.getByRole("dialog", { name: HEADING });
     await expect(dialog).toBeVisible();
 
-    await dialog.getByRole("link", { name: "Get in touch" }).click();
-    await expect(page).toHaveURL("https://www.dgdevworks.com/#contact");
+    const [popup] = await Promise.all([
+      context.waitForEvent("page"),
+      dialog.getByRole("link", { name: "Get in touch" }).click(),
+    ]);
+    await popup.waitForLoadState();
+    expect(popup.url()).toBe("https://www.dgdevworks.com/#contact");
 
-    // The click also dismissed the notice for the session: coming back
-    // to the travel site doesn't reopen it.
-    await page.goBack();
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    // The notice opens ~300ms after mount when not dismissed; wait past that
-    // so this assertion can't pass just because it ran too early.
-    await page.waitForTimeout(1000);
-    await expect(page.getByRole("dialog", { name: HEADING })).toHaveCount(0);
+    // The travel site stays open in the original tab, with the notice dismissed.
+    expect(page.url()).toMatch(/127\.0\.0\.1:\d+\/$/);
+    await expect(dialog).toBeHidden();
   });
 
   test("dismissal persists across subsequent in-session navigation (no reappearance)", async ({ page }) => {
