@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, tourMetaDescription } from "@/lib/seo";
 import { destinations } from "@/data/destinations";
-import { tours, formatPeso } from "@/data/tours";
+import { tours } from "@/data/tours";
 
 const STATIC_PAGES = [
   { title: "Home", description: "Home page description", path: "" },
@@ -37,7 +37,7 @@ describe("src/lib/seo.ts buildMetadata", () => {
       })),
       ...tours.map((t) => ({
         title: `${t.title}: ${t.days}-day tour`,
-        description: `${t.summary} From ${formatPeso(t.priceFromPhp)} per person.`,
+        description: tourMetaDescription(t),
         path: `/tours/${t.slug}`,
       })),
     ];
@@ -52,5 +52,33 @@ describe("src/lib/seo.ts buildMetadata", () => {
     expect(meta.openGraph?.url).toContain("/tours");
     expect((meta.openGraph as Record<string, unknown>).locale).toBe("en_PH");
     expect((meta.twitter as Record<string, unknown> | undefined)?.card).toBe("summary_large_image");
+  });
+
+  it("gives every route a fallback social image so no page shares without one", () => {
+    for (const page of STATIC_PAGES) {
+      const meta = buildMetadata(page);
+      const ogImages = meta.openGraph?.images as { url: string; width: number; height: number }[];
+      const twitterImages = (meta.twitter as { images?: { url: string }[] }).images;
+      expect(ogImages[0]).toMatchObject({ url: "/opengraph-image", width: 1200, height: 630 });
+      expect(twitterImages?.[0].url).toBe("/opengraph-image");
+    }
+  });
+
+  it("uses a route's own social card when one is given", () => {
+    const meta = buildMetadata({
+      ...STATIC_PAGES[2],
+      image: { path: "/tours/x/opengraph-image", alt: "Tour X" },
+    });
+    const ogImages = meta.openGraph?.images as { url: string; alt: string }[];
+    expect(ogImages[0]).toMatchObject({ url: "/tours/x/opengraph-image", alt: "Tour X" });
+  });
+});
+
+describe("tourMetaDescription", () => {
+  it.each(tours.map((t) => [t.slug, t] as const))("%s fits a search snippet and states the price", (_slug, tour) => {
+    const description = tourMetaDescription(tour);
+    expect(description.length).toBeLessThanOrEqual(165);
+    expect(description).toContain(`${tour.days}-day`);
+    expect(description).toMatch(/₱/);
   });
 });

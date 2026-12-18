@@ -13,7 +13,7 @@ import { buildMetadata, faqPageJsonLd } from "@/lib/seo";
 export const metadata: Metadata = buildMetadata({
   title: "Philippines travel guide",
   description:
-    "Everything to know before a Philippine trip: visa-free entry and eTravel, money and cash, getting between islands, the best month for each region, festivals, and travelling responsibly.",
+    "Before a Philippine trip: visa-free entry and eTravel, cash and cards, getting between islands, the best month for each region, and festivals.",
   path: "/travel-guide",
 });
 

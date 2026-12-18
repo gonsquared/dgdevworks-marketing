@@ -5,7 +5,7 @@ import { ClosingBand } from "@/components/travel/ClosingBand";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "About",
+  title: "About us: local guides, honest peso prices",
   description:
     "Lakbay means journey. Kaagapay is the one who walks beside you. Here's how Lakbay Kaagapay plans Philippine trips, and the promises behind every tour.",
   path: "/about",

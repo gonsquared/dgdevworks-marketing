@@ -7,7 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { PortfolioDisclosureModal } from "@/components/layout/PortfolioDisclosureModal";
 import { JsonLd } from "@/components/JsonLd";
 import { themeInitScript } from "@/lib/theme";
-import { travelAgencyJsonLd } from "@/lib/seo";
+import { travelAgencyJsonLd, websiteJsonLd } from "@/lib/seo";
 import { getGaId, getGoogleVerification, getSiteUrl } from "@/lib/env";
 import { business } from "@/data/business";
 
@@ -55,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             avoid a flash of incorrect theme. Static constant string, not
             user-controlled — see src/lib/theme.ts. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <JsonLd data={websiteJsonLd()} />
         <JsonLd data={travelAgencyJsonLd()} />
       </head>
       <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>

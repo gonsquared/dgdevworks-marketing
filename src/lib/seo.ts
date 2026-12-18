@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getSiteUrl } from "./env";
 import { business } from "@/data/business";
 import { photos } from "@/data/photos";
+import { formatPeso } from "@/data/tours";
 import type { Destination, FAQItem, Tour } from "@/data/types";
 
 export interface RouteMetadataInput {
@@ -9,13 +10,31 @@ export interface RouteMetadataInput {
   description: string;
   /** Path starting with "/", e.g. "/tours/palawan-island-trail". Use "" for the root. */
   path: string;
+  /**
+   * Social card for this route. Defaults to the sitewide card. Routes with
+   * their own opengraph-image file must pass it here: this object's
+   * `openGraph.images` takes precedence over the segment's file.
+   */
+  image?: { path: string; alt: string };
 }
 
+/**
+ * Sitewide fallback social card, served by src/app/opengraph-image.tsx.
+ * A route's `openGraph` object replaces its parent's wholesale, so without
+ * an explicit image every page built here would ship with no og:image.
+ */
+const DEFAULT_SOCIAL_IMAGE = {
+  path: "/opengraph-image",
+  alt: `${business.brandName}: ${business.tagline}`,
+};
+
 /** Builds a unique, canonical-URL-bearing Metadata object for a single route. */
-export function buildMetadata({ title, description, path }: RouteMetadataInput): Metadata {
+export function buildMetadata({ title, description, path, image = DEFAULT_SOCIAL_IMAGE }: RouteMetadataInput): Metadata {
   const siteUrl = getSiteUrl();
   const url = `${siteUrl}${path}`;
   const fullTitle = `${title} | ${business.brandName}`;
+  // Width/height match OG_SIZE in ./ogCard (not imported: it pulls in node:fs and next/og).
+  const socialImage = { url: image.path, width: 1200, height: 630, alt: image.alt };
 
   return {
     // `absolute` bypasses the root layout's title template (which already
@@ -32,12 +51,53 @@ export function buildMetadata({ title, description, path }: RouteMetadataInput):
       siteName: business.brandName,
       type: "website",
       locale: "en_PH",
+      images: [socialImage],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
+      images: [socialImage],
     },
+  };
+}
+
+/**
+ * Meta description for /tours/[slug]. The tour summary alone runs 150-230
+ * characters and gets truncated in results, so lead with the short tagline
+ * and close on the facts searchers compare: length and price.
+ */
+export function tourMetaDescription(tour: Tour): string {
+  return `${tour.tagline} A ${tour.days}-day small-group or private tour from ${formatPeso(tour.priceFromPhp)} per person, every fee included.`;
+}
+
+/** Sitewide WebSite JSON-LD: gives search engines the site name to show in results. */
+export function websiteJsonLd() {
+  const siteUrl = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: business.brandName,
+    url: siteUrl,
+    inLanguage: "en-PH",
+    publisher: { "@id": `${siteUrl}/#business` },
+  };
+}
+
+/** BreadcrumbList JSON-LD. `path` values start with "/"; Home is prepended. */
+export function breadcrumbJsonLd(crumbs: { name: string; path: string }[]) {
+  const siteUrl = getSiteUrl();
+  const all = [{ name: "Home", path: "" }, ...crumbs];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: all.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: `${siteUrl}${crumb.path}`,
+    })),
   };
 }
 
@@ -58,7 +118,6 @@ export function travelAgencyJsonLd() {
     currenciesAccepted: "PHP",
     areaServed: { "@type": "Country", name: "Philippines" },
     address: { "@type": "PostalAddress", addressLocality: "Cebu City", addressCountry: "PH" },
-    sameAs: [business.socialLinks.facebook, business.socialLinks.instagram],
   };
 }
 

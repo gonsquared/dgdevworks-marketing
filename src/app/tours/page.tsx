@@ -6,9 +6,9 @@ import { tours } from "@/data/tours";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Tours",
+  title: "Philippine tours, small-group and private",
   description:
-    "Nine small-group and private tours across the Philippines, from 3-day island escapes to a 7-day El Nido to Coron sea trail. Prices in pesos with every fee included.",
+    "Nine small-group and private Philippine tours, from 3-day island escapes to a 7-day El Nido to Coron sea trail. Prices in pesos, every fee included.",
   path: "/tours",
 });
 

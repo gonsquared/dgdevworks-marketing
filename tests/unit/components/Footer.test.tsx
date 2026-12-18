@@ -41,13 +41,9 @@ describe("Footer", () => {
     expect(await screen.findByRole("dialog", { name: "Privacy Policy" })).toBeInTheDocument();
   });
 
-  it("all external links use target=_blank rel=noopener noreferrer", () => {
+  it("links to no social profiles (portfolio project, none exist)", () => {
     render(<Footer />);
-    for (const name of [/Facebook/, /Instagram/]) {
-      const link = screen.getByRole("link", { name });
-      expect(link).toHaveAttribute("target", "_blank");
-      expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    }
+    expect(screen.queryByRole("link", { name: /Facebook|Instagram/ })).not.toBeInTheDocument();
   });
 
   it("states the copyright and that this is a portfolio project", () => {

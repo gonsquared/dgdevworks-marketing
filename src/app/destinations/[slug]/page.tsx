@@ -10,7 +10,7 @@ import { ClosingBand } from "@/components/travel/ClosingBand";
 import { destinations, getDestinationBySlug } from "@/data/destinations";
 import { getToursForDestination } from "@/data/tours";
 import { photos } from "@/data/photos";
-import { buildMetadata, destinationJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata, destinationJsonLd } from "@/lib/seo";
 
 interface DestinationPageParams {
   slug: string;
@@ -41,6 +41,7 @@ export async function generateMetadata({
     title: `${destination.name} travel guide`,
     description: `${destination.tagline} When to go, how to get there, fees and what not to miss in ${destination.name}.`,
     path: `/destinations/${destination.slug}`,
+    image: { path: `/destinations/${destination.slug}/opengraph-image`, alt: `${destination.name} travel guide` },
   });
 }
 
@@ -61,6 +62,12 @@ export default async function DestinationPage({ params }: { params: Promise<Dest
   return (
     <>
       <JsonLd data={destinationJsonLd(destination)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Destinations", path: "/destinations" },
+          { name: destination.name, path: `/destinations/${destination.slug}` },
+        ])}
+      />
 
       <section className="relative isolate flex min-h-[70svh] items-end overflow-hidden bg-[#0a2e36]">
         <div className="absolute inset-0 -z-10">

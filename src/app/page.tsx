@@ -16,7 +16,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildMetadata({
   title: "Philippine island tours with local guides",
   description:
-    "Small-group and private tours to El Nido, Coron, Siargao, Bohol, Cebu, Boracay, the Cordillera rice terraces, Vigan, Siquijor and Batanes. Prices in pesos, every fee included.",
+    "Small-group and private Philippine tours with local guides: El Nido, Coron, Siargao, Bohol, the Cordillera and Batanes. Prices in pesos, every fee included.",
   path: "",
 });
 

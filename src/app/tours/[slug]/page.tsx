@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { ClosingBand } from "@/components/travel/ClosingBand";
 import { formatPeso, getTourBySlug, tours } from "@/data/tours";
 import { getDestinationBySlug } from "@/data/destinations";
-import { buildMetadata, tourJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata, tourJsonLd, tourMetaDescription } from "@/lib/seo";
 
 interface TourPageParams {
   slug: string;
@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<TourPagePar
   }
   return buildMetadata({
     title: `${tour.title}: ${tour.days}-day tour`,
-    description: `${tour.summary} From ${formatPeso(tour.priceFromPhp)} per person.`,
+    description: tourMetaDescription(tour),
+    image: { path: `/tours/${tour.slug}/opengraph-image`, alt: `${tour.title}, a ${tour.days}-day tour` },
     path: `/tours/${tour.slug}`,
   });
 }
@@ -59,6 +60,12 @@ export default async function TourPage({ params }: { params: Promise<TourPagePar
   return (
     <>
       <JsonLd data={tourJsonLd(tour)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Tours", path: "/tours" },
+          { name: tour.title, path: `/tours/${tour.slug}` },
+        ])}
+      />
 
       <section className="relative isolate flex min-h-[64svh] items-end overflow-hidden bg-[#0a2e36]">
         <div className="absolute inset-0 -z-10">

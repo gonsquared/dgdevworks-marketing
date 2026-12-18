@@ -77,24 +77,6 @@ export function Footer() {
             <Link href="/credits" className="text-small text-text-secondary hover:text-text-primary">
               Photo credits
             </Link>
-            <a
-              href={business.socialLinks.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-small text-text-secondary hover:text-text-primary"
-            >
-              Facebook
-              <span className="sr-only"> (opens in new tab)</span>
-            </a>
-            <a
-              href={business.socialLinks.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-small text-text-secondary hover:text-text-primary"
-            >
-              Instagram
-              <span className="sr-only"> (opens in new tab)</span>
-            </a>
           </div>
         </div>
       </Container>

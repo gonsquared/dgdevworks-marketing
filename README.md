@@ -80,11 +80,11 @@ All environment variables are `NEXT_PUBLIC_*` because this is a fully static exp
 
 | Variable | Required | Purpose | Notes |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Yes (safe placeholder default) | Production domain used for canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph metadata | No trailing slash. Placeholder: `https://www.lakbaykaagapay.ph` |
+| `NEXT_PUBLIC_SITE_URL` | Yes (defaults to production domain) | Production domain used for canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph metadata | No trailing slash. Default: `https://marketing.dgdevworks.com` (production) |
 | `NEXT_PUBLIC_GOOGLE_VERIFICATION` | No | Google Search Console ownership verification meta tag value | Empty/unset is handled defensively (no crash) |
 | `NEXT_PUBLIC_GA_ID` | No | Google Analytics Measurement ID (e.g. `G-XXXXXXXXXX`) | Leave unset to disable analytics |
 
-The one required var ships with a safe placeholder default (see `src/lib/env.ts`) so `next build` never fails without a real value, but it must be replaced before a real production launch.
+The one required var defaults to the production domain (see `src/lib/env.ts`) so `next build` never fails without a value. Override it only for a different deployment, such as a preview domain.
 
 ## Available Scripts
 
@@ -180,8 +180,7 @@ Deeper rationale behind these decisions (why, not just how) lives in internal pl
 These carry over from the project's design spec:
 
 - **Tour prices** (`src/data/tours.ts`) are realistic samples benchmarked against 2026 operator listings, not live rates. **Visitor fees** in `src/data/destinations.ts` are indicative as of 2026 and change often.
-- **Real production domain** — `NEXT_PUBLIC_SITE_URL` still points at a placeholder value; confirm/replace before launch (affects canonical URLs, sitemap, OG metadata).
-- **Contact details** in `src/data/business.ts` (email, phone, socials) are placeholders.
+- **Contact details** in `src/data/business.ts` (email, phone) are fictional; this is a portfolio project with no social accounts.
 - **Live Vercel deployment verification** — see [Build / Deployment](#build--deployment) above.
 - **Known accessibility defects (open):** a WCAG AA color-contrast issue in the Footer (`text-text-tertiary` usage) and a WCAG 1.4.1 use-of-color issue on the About page's inline portfolio link.
 
