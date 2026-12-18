@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import imageLoader, { IMAGE_WIDTHS } from "@/lib/imageLoader";
 import { photos } from "@/data/photos";
+import { toAvifSrcSet } from "@/components/ui/Photo";
 
 describe("src/lib/imageLoader.ts", () => {
   it("serves the smallest pre-rendered WebP variant that covers the requested width", () => {
@@ -18,12 +19,15 @@ describe("src/lib/imageLoader.ts", () => {
     expect(imageLoader({ src: "/logo.svg", width: 640 })).toBe("/logo.svg");
   });
 
-  it("every photo has all of its WebP variants on disk (run `bun run images` if this fails)", () => {
+  it("every photo has all of its WebP and AVIF variants on disk (run `bun run images` if this fails)", () => {
     const missing: string[] = [];
     for (const photo of Object.values(photos)) {
       for (const width of IMAGE_WIDTHS) {
-        const url = imageLoader({ src: photo.src, width });
-        if (!existsSync(path.join(process.cwd(), "public", url))) missing.push(url);
+        const webp = imageLoader({ src: photo.src, width });
+        // Photo.tsx offers the AVIF twin first via <picture>; a missing one would 404.
+        for (const url of [webp, toAvifSrcSet(webp)]) {
+          if (!existsSync(path.join(process.cwd(), "public", url))) missing.push(url);
+        }
       }
     }
     expect(missing).toEqual([]);
