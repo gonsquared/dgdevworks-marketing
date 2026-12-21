@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Big_Shoulders, Figtree } from "next/font/google";
-import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
@@ -8,7 +8,7 @@ import { PortfolioDisclosureModal } from "@/components/layout/PortfolioDisclosur
 import { JsonLd } from "@/components/JsonLd";
 import { themeInitScript } from "@/lib/theme";
 import { travelAgencyJsonLd, websiteJsonLd } from "@/lib/seo";
-import { getGaId, getGoogleVerification, getSiteUrl } from "@/lib/env";
+import { getGoogleVerification, getSiteUrl } from "@/lib/env";
 import { business } from "@/data/business";
 
 const figtree = Figtree({
@@ -42,8 +42,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const gaId = getGaId();
-
   return (
     <html
       lang="en-PH"
@@ -66,19 +64,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
 
-        {gaId && (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
-            <Script id="ga-init" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${gaId}');
-              `}
-            </Script>
-          </>
-        )}
+        {/* Vercel Web Analytics: cookieless, anonymized page views. Disclosed
+            in the privacy policy (src/data/privacy.ts). */}
+        <Analytics />
       </body>
     </html>
   );

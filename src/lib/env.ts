@@ -27,13 +27,7 @@ export function getGoogleVerification(): string {
   return process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION?.trim() ?? "";
 }
 
-/** Optional Google Analytics Measurement ID. Empty string when unset (analytics disabled). */
-export function getGaId(): string {
-  return process.env.NEXT_PUBLIC_GA_ID?.trim() ?? "";
-}
-
 export const env = {
   siteUrl: getSiteUrl,
   googleVerification: getGoogleVerification,
-  gaId: getGaId,
 };

@@ -1,7 +1,7 @@
 # Lakbay Kaagapay Site Specifications
 
-**Version:** 2.1
-**Date:** 2026-12-18
+**Version:** 2.2
+**Date:** 2026-12-21
 **Status:** Active. The site was pivoted from the DG DevWorks consultancy site to the Lakbay Kaagapay travel brand on branch `feat/lakbay-kaagapay-travel` (PR #18).
 **Author/Agent:** docs-agent
 
@@ -41,6 +41,7 @@ Versions 1.x of this document specified the DG DevWorks consultancy site (servic
 - full SEO/AEO/GEO metadata, JSON-LD and per-route Open Graph images
 - licensed Wikimedia Commons photography, served as responsive AVIF and WebP
 - a sitewide portfolio-disclosure modal, a privacy policy modal, and a notice on the sample email address
+- anonymized, cookieless visit measurement with Vercel Web Analytics
 
 ---
 
@@ -84,7 +85,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | REQ-1.2.2 | The site SHALL load Figtree (body) and Big Shoulders (condensed display, optical-size axis) through `next/font/google`. | Must Have | Done. `tests/unit/typography/fonts.test.ts`. |
 | REQ-1.3.1 | The Nav, MobileNavPanel and Footer SHALL share one link list: Destinations, Tours, Travel guide, About, Contact. The nav SHALL show a "Get in touch" CTA that opens the portfolio author's contact section (`PORTFOLIO_CONTACT_URL`) in a new tab, an active-route indicator, and an accessible mobile dialog. | Must Have | Done. `src/lib/navLinks.ts`. |
 | REQ-1.4.1 | A sitewide `PortfolioDisclosureModal` SHALL open about 300ms after first load, once per browser session (`sessionStorage` key `lakbay-portfolio-disclosure-dismissed`, fail-open). It SHALL trap focus, inert the background, close on Esc, the close button or a backdrop click, and respect reduced motion. | Should Have | Done. `tests/e2e/portfolio-disclosure-modal.spec.ts`. |
-| REQ-1.4.2 | A `PrivacyPolicyModal`, with content from `src/data/privacy.ts`, SHALL open from the footer "Privacy" link on every page, from the link under the contact form, and from a `#privacy` URL hash. It SHALL describe only what the site does: the demo form sends nothing, the site's email address is a sample with no inbox behind it (questions go to the portfolio author's own website), there are no cookies, Google Analytics is mentioned only when `NEXT_PUBLIC_GA_ID` is set, and the site is hosted on Vercel. It SHALL use the same accessible dialog mechanics as the disclosure modal. | Should Have | Done. `tests/unit/components/PrivacyPolicyModal.test.tsx`, `tests/unit/data/privacy.test.ts`, `tests/e2e/privacy.spec.ts`. |
+| REQ-1.4.2 | A `PrivacyPolicyModal`, with content from `src/data/privacy.ts`, SHALL open from the footer "Privacy" link on every page, from the link under the contact form, and from a `#privacy` URL hash. It SHALL describe only what the site does: the demo form sends nothing, the site's email address is a sample with no inbox behind it (questions go to the portfolio author's own website), there are no cookies, visits are measured with Vercel Web Analytics (anonymized and cookieless), and the site is hosted on Vercel. It SHALL use the same accessible dialog mechanics as the disclosure modal. | Should Have | Done. `tests/unit/components/PrivacyPolicyModal.test.tsx`, `tests/unit/data/privacy.test.ts`, `tests/e2e/privacy.spec.ts`. |
 | REQ-1.4.3 | Every link to the sample contact email (`ContactEmailLink`: footer, `/contact`, the closing band on most pages, privacy policy) SHALL stay a real `mailto:` anchor but, on click or middle-click, open a notice saying the address is a portfolio sample and what a live site would do. Back, Esc and a backdrop click SHALL close it; opened inside the privacy policy, Esc SHALL close only the notice. It SHALL use the shared `useModalDialog` mechanics. | Should Have | Done. `tests/unit/components/ContactEmailLink.test.tsx`, `tests/e2e/contact-email-notice.spec.ts`. |
 
 ### Epic 2: Content Data Layer
@@ -128,8 +129,9 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | ID | Requirement | Priority | Notes |
 |---|---|---|---|
 | REQ-6.1.1 | Unit tests (Vitest) SHALL cover the data modules, components, `src/lib/*`, SEO, redirects, accessibility (`vitest-axe` on every page) and security checks. | Must Have | Done. |
-| REQ-6.1.2 | E2E tests (Playwright, against the built `out/`) SHALL cover navigation, theme, mobile nav, the disclosure modal, the privacy policy modal, the sample email notice, the enquiry form (validation, demo confirmation, tour preselection), responsive images, SEO and axe. | Must Have | Done. |
+| REQ-6.1.2 | E2E tests (Playwright, against the built `out/`) SHALL cover navigation, theme, mobile nav, the disclosure modal, the privacy policy modal, the sample email notice, the enquiry form (validation, demo confirmation, tour preselection), responsive images, SEO, axe, and the analytics script (requested from the site's own origin, no cookies set). | Must Have | Done. |
 | REQ-6.2.1 | The site SHALL deploy to Vercel as a static export, and the README SHALL document setup, env vars, scripts and open items. | Must Have | Done. |
+| REQ-6.2.2 | The site SHALL measure visits with Vercel Web Analytics only: `<Analytics />` from `@vercel/analytics/next`, rendered once in the root layout, with no env var. It SHALL set no cookies, and its script and beacon SHALL be served from the site's own domain (`/_vercel/insights/*`). The privacy policy SHALL disclose it, and any change to analytics SHALL update the policy and bump `PRIVACY_LAST_UPDATED`. | Should Have | Done. Analytics is enabled once in the Vercel dashboard. `tests/unit/data/privacy.test.ts`, `tests/e2e/privacy.spec.ts`. |
 
 ---
 
@@ -139,7 +141,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 |---|---|---|
 | Performance | Photos SHALL be served through `next/image` with a custom loader (`src/lib/imageLoader.ts`) that points each `srcset` candidate at pre-rendered 640, 1024, 1280 and 1600px WebP variants; `src/components/ui/Photo.tsx` offers matching AVIF variants first through `<picture>`. `bun run images` (`scripts/optimize-images.mjs`) generates both formats. | `tests/unit/lib/imageLoader.test.ts` checks the mapping and that every variant exists. |
 | Performance | All content SHALL be inlined at build time, with no client data fetching. | Static export; security test bans `fetch`, XHR and `sendBeacon` in `src/`. |
-| Security / privacy | The site SHALL collect and transmit no visitor data. External links SHALL use `rel="noopener noreferrer"`. There SHALL be no open-redirect parameters. | `tests/unit/security/security.test.ts`. |
+| Security / privacy | The site SHALL collect and transmit no visitor data beyond Vercel Web Analytics (anonymized, cookieless page views sent to the site's own domain), and SHALL set no cookies. External links SHALL use `rel="noopener noreferrer"`. There SHALL be no open-redirect parameters. | `tests/unit/security/security.test.ts`. |
 | Accessibility | Every route SHALL have 0 critical or serious axe violations. Dialogs SHALL trap focus and restore it on close. Motion SHALL respect `prefers-reduced-motion`. | `tests/unit/accessibility/*`, `tests/e2e/accessibility.spec.ts`. |
 | Reliability | Typecheck, lint, unit tests, build and E2E SHALL all pass before merge. | `bun run typecheck`, `lint`, `test`, `build`, `test:e2e`. |
 | Data integrity | Cross-referenced slugs SHALL resolve. The sitemap SHALL never be maintained by hand. | `tests/unit/data/*`, `tests/unit/seo/sitemap-robots.test.ts`. |
@@ -158,8 +160,9 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | Images | Wikimedia Commons JPEG sources; AVIF and WebP variants built with sharp; custom `next/image` loader and `<picture>` | Responsive images without a server-side optimizer. JPEGs stay the source for OG cards and JSON-LD. |
 | Testing | Vitest, React Testing Library, vitest-axe; Playwright with axe-core | Unit and live-browser coverage against the production build. |
 | Hosting | Vercel (static); redirects in `vercel.json` | No server runtime. |
+| Analytics | Vercel Web Analytics (`@vercel/analytics`) | Cookieless and anonymized, served first-party by the host, so it adds no third party and needs no consent banner or env var. Matches the portfolio site. |
 
-**Architecture summary.** There is no backend, no database and no `app/api/*` route. Every page is pre-rendered from `src/data/*.ts`. The site has no external integrations at runtime.
+**Architecture summary.** There is no backend, no database and no `app/api/*` route. Every page is pre-rendered from `src/data/*.ts`. The only runtime integration is Vercel Web Analytics, which loads its script from the site's own domain, so a page load contacts no third party.
 
 ---
 
@@ -186,6 +189,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 - A CMS, user accounts or authentication.
 - Multi-language support (copy is English with Filipino accents).
 - Live chat.
+- Cookies, ads, cross-site tracking, and any analytics other than Vercel Web Analytics.
 
 ---
 
@@ -210,3 +214,4 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | 1.1 | 2026-08-20 | docs-agent | Reconciled heading-font requirements with the shipped stack. |
 | 2.0 | 2026-12-14 | docs-agent | Rewritten for the Lakbay Kaagapay travel pivot. The Discord webhook and booking URL are removed, and the enquiry form is now a demo that sends nothing. Added the responsive WebP image pipeline, tour preselection on `/contact`, the redirects for retired routes, and the 160-character default meta description. |
 | 2.1 | 2026-12-18 | docs-agent | Sanity pass against the code. Added REQ-1.4.3 (sample email notice), the AVIF variants and 1280px width, the email length cap, and the newer E2E coverage. The privacy requirement now records that the email address has no inbox. |
+| 2.2 | 2026-12-21 | Claude Code | Added Vercel Web Analytics (`@vercel/analytics`), matching the portfolio site, and removed the unused `NEXT_PUBLIC_GA_ID` Google Analytics placeholder. Added REQ-6.2.2 (analytics) and the Analytics tech-stack row. Updated REQ-1.4.2, REQ-6.1.2, the Security / privacy requirement, the architecture summary and Out of Scope. |

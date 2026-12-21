@@ -21,24 +21,22 @@ const POLICY_NAMED_HOSTS: Record<string, string> = {
  * Hosts that appear in src/ but are never links a visitor follows, with why
  * the policy doesn't list them as "sites we link to".
  */
-const NON_LINK_HOSTS: Record<string, "vocabulary" | "own-site" | "analytics"> = {
+const NON_LINK_HOSTS: Record<string, "vocabulary" | "own-site"> = {
   // JSON-LD "@context"/"@type" identifiers; never fetched.
   "schema.org": "vocabulary",
   // This site's own production domain (canonical URLs, sitemap).
   "marketing.dgdevworks.com": "own-site",
-  // Google Analytics loader; disclosed in the policy whenever analytics is on.
-  "www.googletagmanager.com": "analytics",
 };
 
-function allText(analyticsEnabled: boolean) {
-  return getPrivacySections({ analyticsEnabled })
+function allText() {
+  return getPrivacySections()
     .flatMap((s) => [s.heading, ...(s.paragraphs ?? []), ...(s.items ?? []), ...(s.after ?? [])])
     .join("\n");
 }
 
 describe("src/data/privacy.ts", () => {
   it("covers each GDPR Art. 13 / CalOPPA disclosure as its own section", () => {
-    const ids = getPrivacySections({ analyticsEnabled: false }).map((s) => s.id);
+    const ids = getPrivacySections().map((s) => s.id);
     for (const id of [
       "who-we-are",
       "what-we-collect",
@@ -56,7 +54,7 @@ describe("src/data/privacy.ts", () => {
   });
 
   it("matches what the site does: demo form sends nothing, hosted on Vercel, browser-only preferences", () => {
-    const text = allText(false);
+    const text = allText();
     expect(text).toContain(business.contactEmail);
     expect(text).toMatch(/isn't sent to us or anyone else/);
     expect(text).toContain("Vercel");
@@ -65,40 +63,24 @@ describe("src/data/privacy.ts", () => {
   });
 
   it("is honest that the site's email address is a sample with no inbox behind it", () => {
-    for (const enabled of [false, true]) {
-      const text = allText(enabled);
-      expect(text).toMatch(/sample with no inbox/);
-      expect(text).toContain("portfolio author's own website");
-      expect(text).not.toMatch(/email provider|within 30 days/i);
-    }
+    const text = allText();
+    expect(text).toMatch(/sample with no inbox/);
+    expect(text).toContain("portfolio author's own website");
+    expect(text).not.toMatch(/email provider|within 30 days/i);
   });
 
-  it("only claims no third party is contacted on page load when analytics is off", () => {
-    const claim = "loading a page doesn't contact any other company";
-    const sentencesWithClaim = (enabled: boolean) =>
-      allText(enabled)
-        .split(/(?<=\.)\s+|\n/)
-        .filter((sentence) => sentence.includes(claim));
-
-    // Analytics off: the unqualified claim is made.
-    expect(sentencesWithClaim(false)).not.toHaveLength(0);
-    for (const sentence of sentencesWithClaim(false)) expect(sentence).not.toMatch(/Google Analytics/);
-
-    // Analytics on: every sentence making the claim must carve out Google Analytics.
-    expect(sentencesWithClaim(true)).not.toHaveLength(0);
-    for (const sentence of sentencesWithClaim(true)) expect(sentence).toMatch(/^Apart from Google Analytics,/);
+  it("discloses Vercel Web Analytics as cookieless, anonymized and first-party", () => {
+    const text = allText();
+    expect(text).toContain("Vercel Web Analytics");
+    expect(text).toMatch(/sets no cookies/);
+    expect(text).toMatch(/resets every day/);
+    // The script loads from this site's own domain, so the no-third-party claim holds.
+    expect(text).toMatch(/analytics script are served from this site itself/);
+    expect(text).toMatch(/loading a page doesn't contact any other company/);
   });
 
   it("never mentions integrations the travel site doesn't have", () => {
-    for (const enabled of [false, true]) {
-      expect(allText(enabled)).not.toMatch(/Discord|Cal\.com|Daryll|DG DevWorks/);
-    }
-  });
-
-  it("only discloses Google Analytics when analytics is enabled for the build", () => {
-    expect(allText(false)).not.toMatch(/Google Analytics/);
-    expect(allText(false)).toMatch(/sets no cookies/);
-    expect(allText(true)).toMatch(/Google Analytics/);
+    expect(allText()).not.toMatch(/Discord|Cal\.com|Daryll|DG DevWorks|Google Analytics/);
   });
 
   it("has a valid last-updated date and formats it for display", () => {
@@ -116,7 +98,7 @@ describe("src/data/privacy.ts", () => {
         (url) => new URL(url).hostname
       )
     );
-    const text = allText(false);
+    const text = allText();
     for (const host of hosts) {
       expect(POLICY_NAMED_HOSTS, `outbound host ${host} is not covered by the privacy policy`).toHaveProperty([host]);
       expect(text).toContain(POLICY_NAMED_HOSTS[host]);
@@ -134,12 +116,9 @@ describe("src/data/privacy.ts", () => {
       for (const [url] of source.matchAll(/https?:\/\/[a-zA-Z0-9.-]+/g)) found.set(new URL(url).hostname, file);
     }
     expect(found.size, "the scan found no URLs at all; check the regex").toBeGreaterThan(0);
-    const analyticsText = allText(true);
     for (const [host, file] of found) {
       if (host in POLICY_NAMED_HOSTS) continue;
-      const reason = NON_LINK_HOSTS[host];
-      expect(reason, `${file} references ${host}: name it in the privacy policy or add it to NON_LINK_HOSTS`).toBeDefined();
-      if (reason === "analytics") expect(analyticsText).toContain("Google Analytics");
+      expect(NON_LINK_HOSTS[host], `${file} references ${host}: name it in the privacy policy or add it to NON_LINK_HOSTS`).toBeDefined();
     }
   });
 });
