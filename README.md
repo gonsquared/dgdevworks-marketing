@@ -195,5 +195,5 @@ Deeper rationale behind these decisions (why, not just how) lives in internal pl
 - Run `bun run typecheck`, `bun run lint`, `bun run test`, and `bun run test:e2e` before opening a PR.
 - Content changes (destinations, tours, seasons, business info) should go through the typed data files in `src/data/`, not hardcoded inline copy in components/pages.
 - New environment variables must be added to `.env.example` and documented in this README's Environment Variables table, and read via a typed accessor in `src/lib/env.ts` rather than `process.env` ad hoc (enforced by `tests/unit/security/security.test.ts`).
-- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `perf:`, `test:`, `docs:`, `chore:`, with a short imperative summary.
+- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `perf:`, `refactor:`, `test:`, `docs:`, `chore:`, with a short imperative summary. An optional scope names the area touched, e.g. `feat(seo):`, `test(privacy):`.
 - **Branches** are named `<type>/<short-topic>` using the same types (e.g. `feat/aeo`, `docs/sanity-check`). Branch from `master` and merge back through a pull request.
