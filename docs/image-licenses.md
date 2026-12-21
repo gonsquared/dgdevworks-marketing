@@ -69,7 +69,7 @@ el-nido, bohol, boracay, siquijor).
 
 | File | Origin | Status |
 | --- | --- | --- |
-| `src/app/favicon.ico` | create-next-app default: the **Vercel logo** | ⚠️ **Replace.** A Vercel trademark, not a free asset, and the wrong brand for Lakbay Kaagapay. |
+| `src/app/icon.svg`, `src/app/favicon.ico`, `src/app/apple-icon.png` | Original: the logotype's "LK" route signboard chip, drawn for this project. The ICO and PNG are generated from the SVG by `scripts/generate-icons.mjs` | Project-owned; no third-party license. |
 | Open Graph images (`opengraph-image.tsx`) | Generated at build time from the photos above | Covered by the photo licenses (see note above). |
 
 ## Adding or replacing a photo

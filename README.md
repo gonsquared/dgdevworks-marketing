@@ -58,7 +58,7 @@ src/
     ui/                 Reusable primitives: BackLink, Button, FAQAccordion, Photo, Section
   data/                 Typed content data (destinations, tours, seasons, travelGuide, photos, business, faq, brandBrief, privacy, portfolioDisclosure, types)
   lib/                  env.ts (env var accessors), aeo.ts, seo.ts, imageLoader.ts, ogCard.tsx, ogSize.ts, theme.ts, navLinks.ts, useModalDialog.ts
-scripts/                optimize-images.mjs (generates the AVIF/WebP photo variants)
+scripts/                optimize-images.mjs (AVIF/WebP photo variants), generate-icons.mjs (favicon.ico and apple-icon.png from src/app/icon.svg)
 docs/                   Local-only planning notes (gitignored, not part of a fresh clone); only the `image-licenses.md` audit is tracked
 tests/
   unit/                 Vitest + React Testing Library specs (components, data, lib, seo, accessibility, security)
@@ -100,6 +100,7 @@ All scripts are run with `bun run <script>` (or `bun <script>` for scripts Bun e
 | `lint` | `eslint` | Lint the codebase |
 | `typecheck` | `tsc --noEmit` | TypeScript strict-mode type checking with no output |
 | `images` | `node scripts/optimize-images.mjs` | Regenerate the 640/1024/1280/1600px AVIF and WebP variants of every photo in `public/images/`; run after adding or replacing a photo |
+| `icons` | `node scripts/generate-icons.mjs` | Rebuild `src/app/favicon.ico` (16/32/48px) and `src/app/apple-icon.png` (180px) from `src/app/icon.svg`; run after editing the icon |
 | `test` | `vitest run` | Run the Vitest unit/component test suite once |
 | `test:watch` | `vitest` | Run the Vitest suite in watch mode |
 | `test:coverage` | `vitest run --coverage` | Run the Vitest suite with v8 coverage reporting |
@@ -188,7 +189,6 @@ Deeper rationale behind these decisions (why, not just how) lives in internal pl
 
 - **Tour prices** (`src/data/tours.ts`) are realistic samples benchmarked against 2026 operator listings, not live rates. **Visitor fees** in `src/data/destinations.ts` are indicative as of 2026 and change often.
 - **Contact details** in `src/data/business.ts` (email, phone) are fictional, with no inbox behind the email address; this is a portfolio project with no social accounts.
-- **Favicon:** `src/app/favicon.ico` is still the create-next-app Vercel logo and needs replacing with a Lakbay Kaagapay mark (see [`docs/image-licenses.md`](docs/image-licenses.md)).
 
 ## Contributing
 
