@@ -96,7 +96,7 @@ All scripts are run with `bun run <script>` (or `bun <script>` for scripts Bun e
 | --- | --- | --- |
 | `dev` | `next dev` | Start the Next.js dev server |
 | `build` | `next build` | Production build / static export (writes to `out/`) |
-| `start` | `next start` | Start the Next.js production server — **TODO:** not applicable to this static-export deployment target (Vercel serves `out/` directly); kept for local parity/debugging only |
+| `start` | `next start` | Not used for this site. `next start` needs a server build, but this project is a static export; preview `out/` with `bunx serve out` instead. Kept only because it is the Next.js default |
 | `lint` | `eslint` | Lint the codebase |
 | `typecheck` | `tsc --noEmit` | TypeScript strict-mode type checking with no output |
 | `images` | `node scripts/optimize-images.mjs` | Regenerate the 640/1024/1280/1600px AVIF and WebP variants of every photo in `public/images/`; run after adding or replacing a photo |
@@ -160,7 +160,7 @@ Steps to deploy:
 2. Push/merge to the branch connected to the Vercel project, or run `vercel --prod` from a machine with Vercel CLI access.
 3. Vercel runs `bun install --frozen-lockfile` then `bun run build`, and serves the static export.
 
-**TODO:** an actual live Vercel preview/production deployment has not been independently verified end-to-end in this environment (no deploy credentials/network egress were available during the last QA pass). Confirm all routes serve correctly, and confirm the `Content-Type: image/png` header on the extensionless Open Graph image routes, on a real Vercel deployment before public launch.
+**Live deployment check (2026-12-21):** on `https://marketing.dgdevworks.com`, every page route returns 200; `sitemap.xml`, `robots.txt` and `llms.txt` are served; the extensionless Open Graph image routes return `Content-Type: image/png`; and `/services`, `/work/*` and `/pricing` return a 308 redirect. Repeat these checks after changing `vercel.json`.
 
 ## Architecture Summary
 
@@ -181,20 +181,19 @@ Deeper rationale behind these decisions (why, not just how) lives in internal pl
 - **Build fails or hangs on `bun install`:** confirm you're using Bun (matching `bun.lock`), not `npm`/`yarn`/`pnpm`. Mixing package managers/lockfiles is a known setup risk — this repo currently has only `bun.lock` committed.
 - **E2E tests fail locally with a missing browser/library error:** run `bunx playwright install --with-deps` once to install Playwright's browser binaries and OS dependencies.
 - **Theme flashes the wrong value on load:** this should not happen — theme is set by a blocking inline script before first paint. If you see a flash, check that the script in the root layout (`src/app/layout.tsx`) hasn't been altered or moved after other blocking scripts/styles.
-- **TODO:** no other troubleshooting scenarios have been documented yet from real-world usage; add to this section as issues are discovered.
+- **`bun run test:e2e` fails with "Process from config.webServer exited early":** the build finished, but Playwright's `npx serve out` couldn't start (seen in Git Bash on Windows, where `npx` exits silently). Start the server yourself with `node node_modules/serve/build/main.js out -l 4310`, then run `bunx playwright test` (or `node node_modules/@playwright/test/cli.js test` if `bunx` isn't on your PATH). Outside CI, Playwright reuses a server that is already listening on port 4310.
+- Add new entries here as issues come up.
 
-## Known Open Items (pending owner follow-up before public launch)
-
-These carry over from the project's design spec:
+## Known Open Items
 
 - **Tour prices** (`src/data/tours.ts`) are realistic samples benchmarked against 2026 operator listings, not live rates. **Visitor fees** in `src/data/destinations.ts` are indicative as of 2026 and change often.
 - **Contact details** in `src/data/business.ts` (email, phone) are fictional, with no inbox behind the email address; this is a portfolio project with no social accounts.
-- **Live Vercel deployment verification** — see [Build / Deployment](#build--deployment) above.
-- **Favicon and boilerplate assets:** `src/app/favicon.ico` is still the create-next-app Vercel logo, and the unused `public/*.svg` boilerplate icons are still present (see [`docs/image-licenses.md`](docs/image-licenses.md)).
+- **Favicon:** `src/app/favicon.ico` is still the create-next-app Vercel logo and needs replacing with a Lakbay Kaagapay mark (see [`docs/image-licenses.md`](docs/image-licenses.md)).
 
 ## Contributing
 
 - Run `bun run typecheck`, `bun run lint`, `bun run test`, and `bun run test:e2e` before opening a PR.
 - Content changes (destinations, tours, seasons, business info) should go through the typed data files in `src/data/`, not hardcoded inline copy in components/pages.
 - New environment variables must be added to `.env.example` and documented in this README's Environment Variables table, and read via a typed accessor in `src/lib/env.ts` rather than `process.env` ad hoc (enforced by `tests/unit/security/security.test.ts`).
-- **TODO:** no formal branch/PR/commit-message convention has been documented yet for this repo; follow the existing commit history style in the meantime.
+- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `perf:`, `refactor:`, `test:`, `docs:`, `chore:`, with a short imperative summary. An optional scope names the area touched, e.g. `feat(seo):`, `test(privacy):`.
+- **Branches** are named `<type>/<short-topic>` using the same types (e.g. `feat/aeo`, `docs/sanity-check`). Branch from `master` and merge back through a pull request.
