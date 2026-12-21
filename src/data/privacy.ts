@@ -89,7 +89,7 @@ export function getPrivacySections(): PrivacySection[] {
       id: "international-transfers",
       heading: "International transfers",
       paragraphs: [
-        "The site is run from the Philippines, and the hosting provider processes request data in the United States and other countries. We rely on its contractual safeguards and security program.",
+        "The site is run from the Philippines, and the hosting provider, Vercel, processes request data and visit statistics in the United States and other countries. We rely on its contractual safeguards and security program.",
       ],
     },
     {

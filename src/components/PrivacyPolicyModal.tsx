@@ -86,7 +86,8 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
               <p className="text-body text-text-secondary">
                 This policy explains what personal information {business.brandName} collects through this website,
                 why, who it&apos;s shared with, and the choices you have. The short version: the enquiry form is a
-                demo and sends nothing, and we don&apos;t set cookies.
+                demo and sends nothing, we don&apos;t set cookies, and we count visits only with anonymized,
+                cookieless Vercel Web Analytics.
               </p>
 
               <div className="mt-8 flex flex-col gap-8">

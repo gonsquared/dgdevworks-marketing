@@ -41,6 +41,7 @@ Versions 1.x of this document specified the DG DevWorks consultancy site (servic
 - full SEO/AEO/GEO metadata, JSON-LD and per-route Open Graph images
 - licensed Wikimedia Commons photography, served as responsive AVIF and WebP
 - a sitewide portfolio-disclosure modal, a privacy policy modal, and a notice on the sample email address
+- anonymized, cookieless visit measurement with Vercel Web Analytics
 
 ---
 
@@ -128,8 +129,9 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | ID | Requirement | Priority | Notes |
 |---|---|---|---|
 | REQ-6.1.1 | Unit tests (Vitest) SHALL cover the data modules, components, `src/lib/*`, SEO, redirects, accessibility (`vitest-axe` on every page) and security checks. | Must Have | Done. |
-| REQ-6.1.2 | E2E tests (Playwright, against the built `out/`) SHALL cover navigation, theme, mobile nav, the disclosure modal, the privacy policy modal, the sample email notice, the enquiry form (validation, demo confirmation, tour preselection), responsive images, SEO and axe. | Must Have | Done. |
+| REQ-6.1.2 | E2E tests (Playwright, against the built `out/`) SHALL cover navigation, theme, mobile nav, the disclosure modal, the privacy policy modal, the sample email notice, the enquiry form (validation, demo confirmation, tour preselection), responsive images, SEO, axe, and the analytics script (requested from the site's own origin, no cookies set). | Must Have | Done. |
 | REQ-6.2.1 | The site SHALL deploy to Vercel as a static export, and the README SHALL document setup, env vars, scripts and open items. | Must Have | Done. |
+| REQ-6.2.2 | The site SHALL measure visits with Vercel Web Analytics only: `<Analytics />` from `@vercel/analytics/next`, rendered once in the root layout, with no env var. It SHALL set no cookies, and its script and beacon SHALL be served from the site's own domain (`/_vercel/insights/*`). The privacy policy SHALL disclose it, and any change to analytics SHALL update the policy and bump `PRIVACY_LAST_UPDATED`. | Should Have | Done. Analytics is enabled once in the Vercel dashboard. `tests/unit/data/privacy.test.ts`, `tests/e2e/privacy.spec.ts`. |
 
 ---
 
@@ -158,8 +160,9 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | Images | Wikimedia Commons JPEG sources; AVIF and WebP variants built with sharp; custom `next/image` loader and `<picture>` | Responsive images without a server-side optimizer. JPEGs stay the source for OG cards and JSON-LD. |
 | Testing | Vitest, React Testing Library, vitest-axe; Playwright with axe-core | Unit and live-browser coverage against the production build. |
 | Hosting | Vercel (static); redirects in `vercel.json` | No server runtime. |
+| Analytics | Vercel Web Analytics (`@vercel/analytics`) | Cookieless and anonymized, served first-party by the host, so it adds no third party and needs no consent banner or env var. Matches the portfolio site. |
 
-**Architecture summary.** There is no backend, no database and no `app/api/*` route. Every page is pre-rendered from `src/data/*.ts`. The site has no external integrations at runtime.
+**Architecture summary.** There is no backend, no database and no `app/api/*` route. Every page is pre-rendered from `src/data/*.ts`. The only runtime integration is Vercel Web Analytics, which loads its script from the site's own domain, so a page load contacts no third party.
 
 ---
 
@@ -186,6 +189,7 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 - A CMS, user accounts or authentication.
 - Multi-language support (copy is English with Filipino accents).
 - Live chat.
+- Cookies, ads, cross-site tracking, and any analytics other than Vercel Web Analytics.
 
 ---
 
@@ -210,4 +214,4 @@ IDs use `REQ-<epic>.<feature>.<seq>`. Priority uses MoSCoW.
 | 1.1 | 2026-08-20 | docs-agent | Reconciled heading-font requirements with the shipped stack. |
 | 2.0 | 2026-12-14 | docs-agent | Rewritten for the Lakbay Kaagapay travel pivot. The Discord webhook and booking URL are removed, and the enquiry form is now a demo that sends nothing. Added the responsive WebP image pipeline, tour preselection on `/contact`, the redirects for retired routes, and the 160-character default meta description. |
 | 2.1 | 2026-12-18 | docs-agent | Sanity pass against the code. Added REQ-1.4.3 (sample email notice), the AVIF variants and 1280px width, the email length cap, and the newer E2E coverage. The privacy requirement now records that the email address has no inbox. |
-| 2.2 | 2026-12-21 | Claude Code | Added Vercel Web Analytics (`@vercel/analytics`), matching the portfolio site, and removed the unused `NEXT_PUBLIC_GA_ID` Google Analytics placeholder. Updated REQ-1.4.2 and the Security / privacy requirement. |
+| 2.2 | 2026-12-21 | Claude Code | Added Vercel Web Analytics (`@vercel/analytics`), matching the portfolio site, and removed the unused `NEXT_PUBLIC_GA_ID` Google Analytics placeholder. Added REQ-6.2.2 (analytics) and the Analytics tech-stack row. Updated REQ-1.4.2, REQ-6.1.2, the Security / privacy requirement, the architecture summary and Out of Scope. |

@@ -1,6 +1,6 @@
 # Lakbay Kaagapay: Philippine Travel & Tours Site
 
-Portfolio build of a Philippine travel and tours brand, Lakbay Kaagapay ("journey companion") — a fully static, frontend-only Next.js site covering ten destination guides, nine sample tours, a month-by-month travel guide, and a trip-enquiry form. There is no backend service and no database. The enquiry form is a front-end demo: it validates input and confirms locally, but never sends anything.
+Portfolio build of a Philippine travel and tours brand, Lakbay Kaagapay ("journey companion") — a fully static, frontend-only Next.js site covering ten destination guides, nine sample tours, a month-by-month travel guide, and a trip-enquiry form. There is no backend service and no database. The enquiry form is a front-end demo: it validates input and confirms locally, but never sends anything. Visits are measured with Vercel Web Analytics (anonymized, no cookies).
 
 ## Tech Stack
 
@@ -90,7 +90,7 @@ The one required var defaults to the production domain (see `src/lib/env.ts`) so
 
 ### Web Analytics
 
-Vercel Web Analytics is rendered globally through `<Analytics />` from `@vercel/analytics/next`. It needs no environment variable, but it must be enabled once in **Vercel Dashboard → Project → Analytics**. After each production deployment, that page shows visitors, page views, referrers, top pages, and broad device and location trends. The script and its beacon are served from the site's own domain (`/_vercel/insights/*`), so local builds and `bun run test:e2e` don't send data. The privacy policy describes this collection; update it alongside any material change to analytics behaviour.
+Vercel Web Analytics is rendered globally through `<Analytics />` from `@vercel/analytics/next`. It needs no environment variable, but it must be enabled once in **Vercel Dashboard → Project → Analytics**. After each production deployment, that page shows visitors, page views, referrers, top pages, and broad device and location trends. The script and its beacon are served from the site's own domain (`/_vercel/insights/*`), so local builds and `bun run test:e2e` don't send data: the local static server 404s that path, and the E2E console-error check in `tests/e2e/navigation.spec.ts` ignores only that 404. The privacy policy describes this collection; update it alongside any material change to analytics behaviour.
 
 ## Available Scripts
 
@@ -162,8 +162,9 @@ Deployment target is **Vercel**, configured via `vercel.json`:
 Steps to deploy:
 
 1. Set environment variables (see [Environment Variables](#environment-variables)) in the Vercel project settings as **Config** (not Secret) variables. `NEXT_PUBLIC_SITE_URL` can be left unset: the code default is the production domain. Override it only for another deployment.
-2. Push/merge to the branch connected to the Vercel project, or run `vercel --prod` from a machine with Vercel CLI access.
-3. Vercel runs `bun install --frozen-lockfile` then `bun run build`, and serves the static export.
+2. Make sure Web Analytics is enabled in **Vercel Dashboard → Project → Analytics** (a one-time switch; see [Web Analytics](#web-analytics)).
+3. Push/merge to the branch connected to the Vercel project, or run `vercel --prod` from a machine with Vercel CLI access.
+4. Vercel runs `bun install --frozen-lockfile` then `bun run build`, and serves the static export.
 
 **Live deployment check (2026-12-21):** on `https://marketing.dgdevworks.com`, every page route returns 200; `sitemap.xml`, `robots.txt` and `llms.txt` are served; the extensionless Open Graph image routes return `Content-Type: image/png`; and `/services`, `/work/*` and `/pricing` return a 308 redirect. Repeat these checks after changing `vercel.json`.
 
@@ -176,6 +177,7 @@ Steps to deploy:
 - **SEO/AEO/GEO.** Per-route `generateMetadata()`, `app/sitemap.ts` / `app/robots.ts` driven by the same data used for `generateStaticParams()`, per-route Open Graph images (`opengraph-image.tsx`, photo-backed, one per destination and tour), and JSON-LD structured data (`TravelAgency` sitewide, `TouristDestination` per destination, `TouristTrip` per tour, `FAQPage` on `/travel-guide` and `/contact`). AEO adds answer-first "Quick answers" on every destination and tour page, a press-kit-style brand FAQ and fact sheet on `/`, `WebPage` JSON-LD with `dateModified`/`speakable`, a build-time `/llms.txt`, and named answer-engine crawlers in `robots.txt` (`src/lib/aeo.ts`, copy in `src/data/brandBrief.ts`). Bump `CONTENT_LAST_REVIEWED` after each content review.
 - **Portfolio disclosure modal.** A sitewide, session-scoped modal (`src/components/layout/PortfolioDisclosureModal.tsx`) shown once per browser session on first load, disclosing this is a portfolio project and linking to the portfolio author's contact page.
 - **Sample email notice.** The brand email address is fictional, with no inbox behind it. Every link to it (`src/components/ContactEmailLink.tsx`) opens a short notice explaining what a live site would do, instead of the mail app.
+- **Analytics.** Vercel Web Analytics only (`<Analytics />` in `src/app/layout.tsx`), cookieless and served from the site's own domain. It is the one runtime integration; see [Web Analytics](#web-analytics).
 - **Privacy policy modal.** `src/components/PrivacyPolicyModal.tsx` renders the policy from `src/data/privacy.ts`. It opens from the footer "Privacy" link, the link under the contact form, or a `#privacy` URL hash, and discloses Vercel Web Analytics. Keep the policy in step with what the site does, and bump `PRIVACY_LAST_UPDATED` when it changes.
 - **Dialogs.** All three modals share `src/lib/useModalDialog.ts` (focus trap, Esc, inert background, scroll lock, nesting).
 
