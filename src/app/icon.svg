@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The "LK" route signboard chip from the logotype (Banig Red edge,
+       Jeepney Yellow board, Deep Sulu letters), redrawn as shapes so it
+       needs no web font. Drawn on a 32-unit grid with even stroke widths,
+       so it stays crisp at 16px. Source for favicon.ico and apple-icon.png:
+       run `bun run icons` after editing. -->
+  <rect width="32" height="32" rx="7" fill="#b8321f"/>
+  <rect x="2" y="2" width="28" height="28" rx="5" fill="#f6c40c"/>
+  <g fill="#0a2e36">
+    <path d="M6 8h4v12h4v4H6z"/>
+    <path d="M16 8h4v16h-4z"/>
+    <path d="M20 14.5 22.4 8h3.8L20 21.5z"/>
+    <path d="M21.4 16.9 26.2 24h-4l-2.9-4.4z"/>
+  </g>
+</svg>
