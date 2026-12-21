@@ -22,4 +22,13 @@ test.describe("Privacy policy modal", () => {
     await page.goto("/tours#privacy");
     await expect(page.getByRole("dialog", { name: "Privacy Policy" })).toBeVisible();
   });
+
+  test("loads first-party Vercel Web Analytics, sets no cookies, and the policy discloses it", async ({ page, context }) => {
+    const insightsRequest = page.waitForRequest((req) => new URL(req.url()).pathname === "/_vercel/insights/script.js");
+    await page.goto("/#privacy");
+    // Same-origin script: loading a page contacts no other company, as the policy says.
+    expect(new URL((await insightsRequest).url()).origin).toBe(new URL(page.url()).origin);
+    await expect(page.getByRole("dialog", { name: "Privacy Policy" })).toContainText("Vercel Web Analytics");
+    expect(await context.cookies()).toEqual([]);
+  });
 });

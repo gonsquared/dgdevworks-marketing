@@ -14,6 +14,7 @@ Portfolio build of a Philippine travel and tours brand, Lakbay Kaagapay ("journe
 - **E2E testing:** Playwright + `@axe-core/playwright`
 - **Linting:** ESLint (`eslint-config-next`)
 - **Hosting:** Vercel, deployed from a static export (`output: 'export'`, see `next.config.ts` / `vercel.json`)
+- **Analytics:** Vercel Web Analytics (`@vercel/analytics`, anonymized and cookieless), rendered globally in `src/app/layout.tsx`
 
 ## Package Manager
 
@@ -84,9 +85,12 @@ All environment variables are `NEXT_PUBLIC_*` because this is a fully static exp
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Yes (defaults to production domain) | Production domain used for canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph metadata | No trailing slash. Default: `https://marketing.dgdevworks.com` (production) |
 | `NEXT_PUBLIC_GOOGLE_VERIFICATION` | No | Google Search Console ownership verification meta tag value | Empty/unset is handled defensively (no crash) |
-| `NEXT_PUBLIC_GA_ID` | No | Google Analytics Measurement ID (e.g. `G-XXXXXXXXXX`) | Leave unset to disable analytics |
 
 The one required var defaults to the production domain (see `src/lib/env.ts`) so `next build` never fails without a value. Override it only for a different deployment, such as a preview domain.
+
+### Web Analytics
+
+Vercel Web Analytics is rendered globally through `<Analytics />` from `@vercel/analytics/next`. It needs no environment variable, but it must be enabled once in **Vercel Dashboard → Project → Analytics**. After each production deployment, that page shows visitors, page views, referrers, top pages, and broad device and location trends. The script and its beacon are served from the site's own domain (`/_vercel/insights/*`), so local builds and `bun run test:e2e` don't send data. The privacy policy describes this collection; update it alongside any material change to analytics behaviour.
 
 ## Available Scripts
 
@@ -172,7 +176,7 @@ Steps to deploy:
 - **SEO/AEO/GEO.** Per-route `generateMetadata()`, `app/sitemap.ts` / `app/robots.ts` driven by the same data used for `generateStaticParams()`, per-route Open Graph images (`opengraph-image.tsx`, photo-backed, one per destination and tour), and JSON-LD structured data (`TravelAgency` sitewide, `TouristDestination` per destination, `TouristTrip` per tour, `FAQPage` on `/travel-guide` and `/contact`). AEO adds answer-first "Quick answers" on every destination and tour page, a press-kit-style brand FAQ and fact sheet on `/`, `WebPage` JSON-LD with `dateModified`/`speakable`, a build-time `/llms.txt`, and named answer-engine crawlers in `robots.txt` (`src/lib/aeo.ts`, copy in `src/data/brandBrief.ts`). Bump `CONTENT_LAST_REVIEWED` after each content review.
 - **Portfolio disclosure modal.** A sitewide, session-scoped modal (`src/components/layout/PortfolioDisclosureModal.tsx`) shown once per browser session on first load, disclosing this is a portfolio project and linking to the portfolio author's contact page.
 - **Sample email notice.** The brand email address is fictional, with no inbox behind it. Every link to it (`src/components/ContactEmailLink.tsx`) opens a short notice explaining what a live site would do, instead of the mail app.
-- **Privacy policy modal.** `src/components/PrivacyPolicyModal.tsx` renders the policy from `src/data/privacy.ts`. It opens from the footer "Privacy" link, the link under the contact form, or a `#privacy` URL hash, and mentions Google Analytics only when `NEXT_PUBLIC_GA_ID` is set. Keep the policy in step with what the site does, and bump `PRIVACY_LAST_UPDATED` when it changes.
+- **Privacy policy modal.** `src/components/PrivacyPolicyModal.tsx` renders the policy from `src/data/privacy.ts`. It opens from the footer "Privacy" link, the link under the contact form, or a `#privacy` URL hash, and discloses Vercel Web Analytics. Keep the policy in step with what the site does, and bump `PRIVACY_LAST_UPDATED` when it changes.
 - **Dialogs.** All three modals share `src/lib/useModalDialog.ts` (focus trap, Esc, inert background, scroll lock, nesting).
 
 Deeper rationale behind these decisions (why, not just how) lives in internal planning notes (`docs/`) that are gitignored and not part of a fresh clone.

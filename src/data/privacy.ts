@@ -12,13 +12,14 @@ import { business } from "./business";
  * Philippine Data Privacy Act of 2012 (RA 10173) transparency principle.
  *
  * Keep this accurate to what the site actually does. Today the enquiry form
- * is a demo that sends nothing. If an integration is added (a form backend,
- * analytics, a newsletter), update the relevant section AND bump
- * PRIVACY_LAST_UPDATED.
+ * is a demo that sends nothing, and the only analytics is Vercel Web
+ * Analytics (cookieless, anonymized, served from this site's own domain).
+ * If an integration is added or changed (a form backend, other analytics, a
+ * newsletter), update the relevant section AND bump PRIVACY_LAST_UPDATED.
  */
 
 /** ISO date (YYYY-MM-DD). Bump whenever the policy content materially changes. */
-export const PRIVACY_LAST_UPDATED = "2026-12-18";
+export const PRIVACY_LAST_UPDATED = "2026-12-21";
 
 /** URL hash that opens the privacy policy modal from anywhere, e.g. "/#privacy". */
 export const PRIVACY_HASH = "privacy";
@@ -32,13 +33,8 @@ export interface PrivacySection {
   after?: string[];
 }
 
-export interface PrivacyPolicyOptions {
-  /** True when Google Analytics is enabled for this build (NEXT_PUBLIC_GA_ID set). */
-  analyticsEnabled: boolean;
-}
-
 /** Full policy sections, in display order. */
-export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): PrivacySection[] {
+export function getPrivacySections(): PrivacySection[] {
   const email = business.contactEmail;
   // The site's email address is a portfolio sample with no inbox behind it,
   // so real privacy requests go through the portfolio author's own website
@@ -62,11 +58,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
         "Trip enquiry form: nothing. The form is a demonstration. What you type is checked in your browser and then cleared. It isn't sent to us or anyone else, and it isn't saved.",
         "Privacy requests: if you contact the portfolio author about your data, they receive your name, contact details and whatever you include in the message.",
         "Server logs: the hosting provider automatically processes standard request data (IP address, browser user agent, pages requested, timestamps) to deliver the site and protect it from abuse.",
-        ...(analyticsEnabled
-          ? [
-              "Analytics: Google Analytics sets cookies and collects usage data (pages visited, approximate location, device and browser type) so we can see how the site is used.",
-            ]
-          : []),
+        "Visit statistics: Vercel Web Analytics records anonymized page views, referrers, and broad device, browser and location trends. It sets no cookies. Vercel derives a visitor hash from each request that resets every day, so visitors can't be followed across days or other websites.",
       ],
       after: [
         "Your browser also stores two small preferences locally: your light or dark theme choice (localStorage) and whether you've closed the portfolio notice in this session (sessionStorage). These never leave your device.",
@@ -76,12 +68,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
       id: "how-we-use-it",
       heading: "How and why we use it",
       paragraphs: [
-        "If you contact the portfolio author about your data, your message is used only to answer it. Server logs are used only to run and secure the site. We don't use anything for marketing, we don't add you to a mailing list, and we don't profile you.",
-        ...(analyticsEnabled
-          ? [
-              "Analytics data is used only in aggregate to improve the site. You can block analytics cookies in your browser or with Google's opt-out browser add-on.",
-            ]
-          : []),
+        "If you contact the portfolio author about your data, your message is used only to answer it. Server logs are used only to run and secure the site. Visit statistics are looked at only in aggregate, to see which pages are useful. We don't use anything for marketing, we don't add you to a mailing list, and we don't profile you.",
       ],
     },
     {
@@ -91,13 +78,10 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
         "We don't sell or rent personal information. These providers process data to run the site:",
       ],
       items: [
-        "Vercel (Vercel Inc., United States): hosts the website and processes server logs.",
-        ...(analyticsEnabled ? ["Google (Google LLC, United States): provides Google Analytics."] : []),
+        "Vercel (Vercel Inc., United States): hosts the website, processes server logs, and provides Vercel Web Analytics.",
       ],
       after: [
-        analyticsEnabled
-          ? "Fonts and photos are served from this site itself. Apart from Google Analytics, loading a page doesn't contact any other company."
-          : "Fonts and photos are served from this site itself, so loading a page doesn't contact any other company.",
+        "Fonts, photos and the analytics script are served from this site itself, so loading a page doesn't contact any other company.",
         "The \"Get in touch\" buttons go to the portfolio author's own website, and the photo credits link to Wikimedia Commons and Creative Commons. Each of those sites has its own privacy policy.",
       ],
     },
@@ -115,6 +99,7 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
         "Enquiry form entries: never stored, so there's nothing to keep.",
         "Privacy requests: kept only as long as needed to answer them, and deleted on request.",
         "Server logs: kept by the hosting provider for its standard, short retention period.",
+        "Visit statistics: kept by Vercel as anonymized, aggregate figures under its Web Analytics retention period.",
       ],
     },
     {
@@ -131,20 +116,16 @@ export function getPrivacySections({ analyticsEnabled }: PrivacyPolicyOptions): 
         "withdraw any consent you've given, without affecting earlier processing.",
       ],
       after: [
-        `The site itself stores nothing about you, so there's normally nothing to request. If you do have a question, use ${contactRoute}.`,
+        `The site keeps nothing that identifies you, so there's normally nothing to request. If you do have a question, use ${contactRoute}.`,
         "You can also complain to a data protection authority: in the Philippines, the National Privacy Commission (privacy.gov.ph); in the EU/EEA, your local supervisory authority; in the UK, the Information Commissioner's Office.",
       ],
     },
     {
       id: "do-not-track",
       heading: "Do Not Track and cookies",
-      paragraphs: analyticsEnabled
-        ? [
-            "Browsers don't share a standard for \"Do Not Track\" signals, so this site doesn't respond to them. The only cookies set are Google Analytics cookies, which you can block without breaking the site.",
-          ]
-        : [
-            "This site sets no cookies and doesn't track you across other sites. Because there's no tracking to switch off, it doesn't change behaviour in response to \"Do Not Track\" signals.",
-          ],
+      paragraphs: [
+        "This site sets no cookies and doesn't track you across other sites. Its visit statistics are anonymized and can't follow you from one day to the next, so it doesn't change behaviour in response to \"Do Not Track\" signals.",
+      ],
     },
     {
       id: "children",

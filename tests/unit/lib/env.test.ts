@@ -3,7 +3,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 const ENV_KEYS = [
   "NEXT_PUBLIC_SITE_URL",
   "NEXT_PUBLIC_GOOGLE_VERIFICATION",
-  "NEXT_PUBLIC_GA_ID",
 ] as const;
 
 describe("src/lib/env.ts", () => {
@@ -47,17 +46,15 @@ describe("src/lib/env.ts", () => {
   });
 
   it("optional vars are read defensively and default to empty string with no crash when unset", async () => {
-    const { getGoogleVerification, getGaId } = await import("@/lib/env");
+    const { getGoogleVerification } = await import("@/lib/env");
     expect(() => getGoogleVerification()).not.toThrow();
-    expect(() => getGaId()).not.toThrow();
     expect(getGoogleVerification()).toBe("");
-    expect(getGaId()).toBe("");
   });
 
   it("optional vars pass through a real configured value", async () => {
-    process.env.NEXT_PUBLIC_GA_ID = "G-TEST123";
+    process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION = " token-123 ";
     vi.resetModules();
-    const { getGaId } = await import("@/lib/env");
-    expect(getGaId()).toBe("G-TEST123");
+    const { getGoogleVerification } = await import("@/lib/env");
+    expect(getGoogleVerification()).toBe("token-123");
   });
 });

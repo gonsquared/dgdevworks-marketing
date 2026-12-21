@@ -8,7 +8,6 @@ import { business } from "@/data/business";
 import { ContactEmailLink } from "@/components/ContactEmailLink";
 import { PORTFOLIO_CONTACT_URL } from "@/data/portfolioDisclosure";
 import { PRIVACY_HASH, PRIVACY_LAST_UPDATED, formatPrivacyDate, getPrivacySections } from "@/data/privacy";
-import { getGaId } from "@/lib/env";
 import { useCanPortal, useModalDialog } from "@/lib/useModalDialog";
 
 export interface PrivacyPolicyModalProps {
@@ -28,9 +27,7 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const shouldReduceMotion = useReducedMotion();
-  // The GA disclosure renders only when analytics is enabled for this build,
-  // so the policy never claims tracking that isn't happening.
-  const sections = getPrivacySections({ analyticsEnabled: Boolean(getGaId()) });
+  const sections = getPrivacySections();
 
   useModalDialog({ open, onClose, panelRef, initialFocusRef: closeButtonRef });
   const canPortal = useCanPortal();

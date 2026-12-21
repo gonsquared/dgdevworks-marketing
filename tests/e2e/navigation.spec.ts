@@ -30,7 +30,12 @@ test.describe("Critical flow: Home -> Destination -> Tour -> Destination", () =>
   test("every top-level route responds 200 with no console errors", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
+      if (msg.type() !== "error") return;
+      // Vercel Web Analytics loads /_vercel/insights/script.js, which only
+      // Vercel's edge serves; the local static server 404s it. Ignore just
+      // that request (privacy.spec.ts checks the script is requested).
+      if (new URL(msg.location().url || "about:blank").pathname.startsWith("/_vercel/insights/")) return;
+      consoleErrors.push(msg.text());
     });
 
     for (const path of [
